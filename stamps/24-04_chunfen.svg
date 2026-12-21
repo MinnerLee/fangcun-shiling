@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <mask id="perfMask">
+      <rect x="14" y="14" width="572" height="772" fill="white"/>
+      <circle cx="30" cy="14" r="9" fill="black"/><circle cx="30" cy="786" r="9" fill="black"/><circle cx="60" cy="14" r="9" fill="black"/><circle cx="60" cy="786" r="9" fill="black"/><circle cx="90" cy="14" r="9" fill="black"/><circle cx="90" cy="786" r="9" fill="black"/><circle cx="120" cy="14" r="9" fill="black"/><circle cx="120" cy="786" r="9" fill="black"/><circle cx="150" cy="14" r="9" fill="black"/><circle cx="150" cy="786" r="9" fill="black"/><circle cx="180" cy="14" r="9" fill="black"/><circle cx="180" cy="786" r="9" fill="black"/><circle cx="210" cy="14" r="9" fill="black"/><circle cx="210" cy="786" r="9" fill="black"/><circle cx="240" cy="14" r="9" fill="black"/><circle cx="240" cy="786" r="9" fill="black"/><circle cx="270" cy="14" r="9" fill="black"/><circle cx="270" cy="786" r="9" fill="black"/><circle cx="300" cy="14" r="9" fill="black"/><circle cx="300" cy="786" r="9" fill="black"/><circle cx="330" cy="14" r="9" fill="black"/><circle cx="330" cy="786" r="9" fill="black"/><circle cx="360" cy="14" r="9" fill="black"/><circle cx="360" cy="786" r="9" fill="black"/><circle cx="390" cy="14" r="9" fill="black"/><circle cx="390" cy="786" r="9" fill="black"/><circle cx="420" cy="14" r="9" fill="black"/><circle cx="420" cy="786" r="9" fill="black"/><circle cx="450" cy="14" r="9" fill="black"/><circle cx="450" cy="786" r="9" fill="black"/><circle cx="480" cy="14" r="9" fill="black"/><circle cx="480" cy="786" r="9" fill="black"/><circle cx="510" cy="14" r="9" fill="black"/><circle cx="510" cy="786" r="9" fill="black"/><circle cx="540" cy="14" r="9" fill="black"/><circle cx="540" cy="786" r="9" fill="black"/><circle cx="570" cy="14" r="9" fill="black"/><circle cx="570" cy="786" r="9" fill="black"/><circle cx="14" cy="40" r="9" fill="black"/><circle cx="586" cy="40" r="9" fill="black"/><circle cx="14" cy="70" r="9" fill="black"/><circle cx="586" cy="70" r="9" fill="black"/><circle cx="14" cy="100" r="9" fill="black"/><circle cx="586" cy="100" r="9" fill="black"/><circle cx="14" cy="130" r="9" fill="black"/><circle cx="586" cy="130" r="9" fill="black"/><circle cx="14" cy="160" r="9" fill="black"/><circle cx="586" cy="160" r="9" fill="black"/><circle cx="14" cy="190" r="9" fill="black"/><circle cx="586" cy="190" r="9" fill="black"/><circle cx="14" cy="220" r="9" fill="black"/><circle cx="586" cy="220" r="9" fill="black"/><circle cx="14" cy="250" r="9" fill="black"/><circle cx="586" cy="250" r="9" fill="black"/><circle cx="14" cy="280" r="9" fill="black"/><circle cx="586" cy="280" r="9" fill="black"/><circle cx="14" cy="310" r="9" fill="black"/><circle cx="586" cy="310" r="9" fill="black"/><circle cx="14" cy="340" r="9" fill="black"/><circle cx="586" cy="340" r="9" fill="black"/><circle cx="14" cy="370" r="9" fill="black"/><circle cx="586" cy="370" r="9" fill="black"/><circle cx="14" cy="400" r="9" fill="black"/><circle cx="586" cy="400" r="9" fill="black"/><circle cx="14" cy="430" r="9" fill="black"/><circle cx="586" cy="430" r="9" fill="black"/><circle cx="14" cy="460" r="9" fill="black"/><circle cx="586" cy="460" r="9" fill="black"/><circle cx="14" cy="490" r="9" fill="black"/><circle cx="586" cy="490" r="9" fill="black"/><circle cx="14" cy="520" r="9" fill="black"/><circle cx="586" cy="520" r="9" fill="black"/><circle cx="14" cy="550" r="9" fill="black"/><circle cx="586" cy="550" r="9" fill="black"/><circle cx="14" cy="580" r="9" fill="black"/><circle cx="586" cy="580" r="9" fill="black"/><circle cx="14" cy="610" r="9" fill="black"/><circle cx="586" cy="610" r="9" fill="black"/><circle cx="14" cy="640" r="9" fill="black"/><circle cx="586" cy="640" r="9" fill="black"/><circle cx="14" cy="670" r="9" fill="black"/><circle cx="586" cy="670" r="9" fill="black"/><circle cx="14" cy="700" r="9" fill="black"/><circle cx="586" cy="700" r="9" fill="black"/><circle cx="14" cy="730" r="9" fill="black"/><circle cx="586" cy="730" r="9" fill="black"/><circle cx="14" cy="760" r="9" fill="black"/><circle cx="586" cy="760" r="9" fill="black"/>
+    </mask>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#4D7C5D"/>
+      <stop offset="100%" stop-color="#E5B25D"/>
+    </linearGradient>
+    <clipPath id="innerClip">
+      <rect x="60" y="60" width="480" height="680" rx="6"/>
+    </clipPath>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1F2421" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#cardShadow)">
+    <rect x="14" y="14" width="572" height="772" fill="#FFFDF8" mask="url(#perfMask)"/>
+  </g>
+
+  <g clip-path="url(#innerClip)">
+    <rect x="60" y="60" width="480" height="680" fill="url(#bgGrad)"/>
+      <circle cx="300" cy="405" r="145" fill="#E5B25D" fill-opacity="0.9"/>
+  <path d="M300,260 A145,145 0 0,1 300,550 Z" fill="#1F352A" fill-opacity="0.58"/>
+  <line x1="300" y1="210" x2="300" y2="600" stroke="#FFFDF8" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <path d="M165,375 Q220,340 262,382 Q218,388 188,415 Q204,386 165,375 Z" fill="#1F2421"/>
+  <path d="M335,445 Q388,408 438,448 Q392,456 364,485 Q376,456 335,445 Z" fill="#FFFDF8"/>
+  <circle cx="300" cy="405" r="175" fill="none" stroke="#FFFDF8" stroke-opacity="0.28" stroke-width="1.5"/>
+    <rect x="60" y="60" width="480" height="170" fill="#000000" fill-opacity="0.14"/>
+    <rect x="60" y="610" width="480" height="130" fill="#000000" fill-opacity="0.22"/>
+  </g>
+
+  <rect x="74" y="74" width="452" height="652" fill="none" stroke="#FFFDF8" stroke-opacity="0.48" stroke-width="1.5"/>
+
+  <!-- Top-left solar longitude denomination -->
+  <text x="96" y="140" fill="#FFFDF8" font-family="Georgia, serif" font-size="54" font-weight="700">0°</text>
+  <text x="98" y="168" fill="#FFFDF8" fill-opacity="0.88" font-family="'微软雅黑', sans-serif" font-size="16" letter-spacing="2">☉ 太阳黄经</text>
+  <text x="98" y="192" fill="#FFFDF8" fill-opacity="0.78" font-family="sans-serif" font-size="14">3月20日–21日</text>
+
+  <!-- Top-right vertical Chinese solar term title -->
+  <text x="486" y="152" text-anchor="middle" fill="#FFFDF8" font-family="'宋体', serif" font-size="56" font-weight="700">春</text><text x="486" y="218" text-anchor="middle" fill="#FFFDF8" font-family="'宋体', serif" font-size="56" font-weight="700">分</text>
+  <text x="486" y="256" text-anchor="middle" fill="#FFFDF8" fill-opacity="0.82" font-family="sans-serif" font-size="13" letter-spacing="1">CHŪN FĒN</text>
+
+  <!-- Bottom metadata -->
+  <text x="96" y="662" fill="#FFFDF8" fill-opacity="0.95" font-family="'宋体', serif" font-size="22" letter-spacing="3">中国时令邮驿 · 方寸时令</text>
+  <text x="96" y="690" fill="#FFFDF8" fill-opacity="0.84" font-family="'微软雅黑', sans-serif" font-size="15">玄鸟至 · 雷乃发声 · 始电</text>
+  <text x="96" y="714" fill="#FFFDF8" fill-opacity="0.72" font-family="monospace" font-size="14">24-04  |  春</text>
+
+  
+</svg>

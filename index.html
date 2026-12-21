@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方寸时令 · 数智时代二十四节气交互邮票与时空图谱</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand" id="brandHomeBtn" title="返回时空集邮册">
+      <div class="brand-seal">
+        <span>方</span><span>寸</span>
+        <span>时</span><span>令</span>
+      </div>
+      <div>
+        <div class="brand-title">方寸时令</div>
+        <div class="brand-sub">数智时代二十四节气交互邮票与时空图谱 · ICT与艺术</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="主导航">
+      <button class="nav-tab active" data-view="album">时空集邮册</button>
+      <button class="nav-tab" data-view="studio">方寸苏醒</button>
+      <button class="nav-tab" data-view="diy">方寸工坊 DIY</button>
+      <button class="nav-tab" data-view="postmark">气象邮戳台</button>
+      <button class="nav-tab" data-view="slowmail">节气慢递</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <a class="btn" href="stamps_gallery.html" style="text-decoration: none;">24枚邮票图鉴</a>
+      <div class="pill-badge" id="liveTermBadge">
+        <span class="pill-dot"></span>
+        <span>当前节气：大雪 255°</span>
+      </div>
+      <div class="pill-badge" id="collectionBadge">集邮 4/24</div>
+      <button class="btn" id="soundToggleBtn" title="开启或关闭节气环境声景">声景：关</button>
+      <button class="btn btn-nfc" id="openNfcDemoBtn" title="模拟手机轻触实体NFC邮票">模拟 NFC 碰一碰</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 视图一：时空集邮册 ==================== -->
+    <section class="view-section active" id="view-album">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">SOLAR ECLIPTIC PHILATELY · 24 SOLAR TERMS</div>
+          <h1 class="section-title">二十四节气时空集邮册</h1>
+          <p class="section-desc">以太阳黄经每 15° 替代传统邮票面值，融合历法科学、七十二候、先贤典籍与气候数据可视化，探索数智时代邮票的文化新生命。</p>
+        </div>
+        <div class="filter-bar">
+          <button class="chip active" data-album-mode="wheel">黄道圆盘视图</button>
+          <button class="chip" data-album-mode="matrix">邮票矩阵视图</button>
+          <span style="width: 1px; height: 18px; background: var(--line); margin: 0 0.2rem;"></span>
+          <button class="chip active" data-season="all">全部 24</button>
+          <button class="chip" data-season="featured">精选样张 4</button>
+          <button class="chip" data-season="spring">春</button>
+          <button class="chip" data-season="summer">夏</button>
+          <button class="chip" data-season="autumn">秋</button>
+          <button class="chip" data-season="winter">冬</button>
+        </div>
+      </div>
+
+      <!-- 黄道圆盘模式 -->
+      <div id="wheelModeWrap" class="wheel-layout">
+        <div class="panel-card wheel-stage">
+          <svg id="solarWheelSvg" viewBox="0 0 520 520" role="img" aria-label="二十四节气黄道圆盘"></svg>
+          <div style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.4rem;">
+            点击圆盘上任意节气节点切换预览；朱砂色标圈为四枚深度交互样张
+          </div>
+        </div>
+
+        <div class="panel-card wheel-preview-card" id="wheelPreviewCard">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+
+      <!-- 邮票矩阵模式 -->
+      <div id="matrixModeWrap" style="display: none;">
+        <div class="album-grid" id="albumGrid"></div>
+      </div>
+
+      <!-- 历法与气候信息可视化面板 -->
+      <div class="panel-card infoviz-card">
+        <div class="infoviz-header">
+          <div>
+            <div class="section-kicker" style="margin-bottom: 0.1rem;">DATA VISUALIZATION · 历法气候图谱</div>
+            <h2 style="font-family: var(--font-serif); font-size: 1.2rem;">二十四节气太阳黄经 × 南北气温与降水交互图谱</h2>
+          </div>
+          <div class="viz-legend">
+            <span class="legend-item"><i class="legend-swatch" style="background: #B83B2A;"></i>南方均温 (°C)</span>
+            <span class="legend-item"><i class="legend-swatch" style="background: #28464B;"></i>北方均温 (°C)</span>
+            <span class="legend-item"><i class="legend-swatch" style="background: rgba(91, 130, 145, 0.35); height: 10px;"></i>相对降水量 (mm)</span>
+          </div>
+        </div>
+        <canvas id="climateVizCanvas"></canvas>
+        <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.5rem;">
+          <span>提示：点击图谱中任意节气柱区，可联动切换当前聚焦节气</span>
+          <span id="vizHoverReadout">当前聚焦：大雪（黄经 255° · 北方 -4°C / 南方 6°C）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图二：方寸苏醒 ==================== -->
+    <section class="view-section" id="view-studio">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">INTERACTIVE DIGITAL-TWIN STAMP · 方寸动态交互</div>
+          <h1 class="section-title">方寸苏醒 · 沉浸邮票交互室</h1>
+          <p class="section-desc">纸面静止的传统节气邮票在数智空间中苏醒：体验实时物候粒子、3D 翻转古籍暗纹与 Web Audio 节气环境声景。</p>
+        </div>
+        <div class="quick-term-strip" id="studioQuickStrip">
+          <button class="chip" data-jump-term="jingzhe">★ 惊蛰 345°</button>
+          <button class="chip" data-jump-term="mangzhong">★ 芒种 75°</button>
+          <button class="chip" data-jump-term="bailu">★ 白露 165°</button>
+          <button class="chip" data-jump-term="daxue">★ 大雪 255°</button>
+          <select class="form-select" id="studioTermSelect" style="width: auto; padding: 0.35rem 0.75rem; font-size: 0.82rem;"></select>
+        </div>
+      </div>
+
+      <div class="studio-layout">
+        <!-- 左侧：可3D翻转动态邮票 -->
+        <div class="stamp-stage-wrap">
+          <div class="flip-scene">
+            <div class="flip-card" id="stampFlipCard">
+              <!-- 票面正面：高清木版画邮票底图 + 透明实时物候动态交互画布 -->
+              <div class="flip-face flip-face-front">
+                <div class="stamp-canvas-shell" id="stampCanvasShell">
+                  <img id="studioBaseStampImg" class="studio-base-stamp-img" alt="节气邮票" />
+                  <canvas id="stampArtCanvas"></canvas>
+                  <div class="stamp-live-badge" id="studioLiveBadge">动态物候层 · 互动中</div>
+                </div>
+              </div>
+
+              <!-- 票背：典籍暗纹与先贤印记 -->
+              <div class="flip-face flip-face-back" id="stampBackContent">
+                <!-- 动态渲染 -->
+              </div>
+            </div>
+          </div>
+
+          <div class="interaction-banner" id="studioInteractionHint">
+            点击票面唤醒“春雷”声波涟漪与桃花绽放
+          </div>
+
+          <!-- 大雪专属：圭表测影滑块 -->
+          <div class="gnomon-slider-box" id="gnomonSliderBox">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.4rem;">
+              <strong>登封观星台 · 圭表测影交互</strong>
+              <span id="gnomonReadout" style="color: var(--cinnabar); font-weight: 600;">太阳高度角 28° · 影长比 1.88</span>
+            </div>
+            <input type="range" id="gnomonSlider" min="22" max="74" value="28" style="width: 100%; accent-color: var(--cinnabar);" />
+            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink-muted);">
+              <span>冬至影最长 (26.5°)</span>
+              <span>春秋分 (50°)</span>
+              <span>夏至影最短 (73.5°)</span>
+            </div>
+          </div>
+
+          <!-- 芒种专属：南北农事叠加开关 -->
+          <div class="gnomon-slider-box" id="mangzhongToggleBox">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;">
+              <span><strong>南北农忙分界层</strong>（秦岭—淮河收麦插秧对照）</span>
+              <button class="btn" id="toggleFarmingOverlayBtn" style="padding: 0.28rem 0.65rem;">显示数据层</button>
+            </div>
+          </div>
+
+          <div class="studio-controls-row">
+            <button class="btn btn-dark" id="flipStampBtn">翻转查看典籍暗纹</button>
+            <button class="btn" id="studioSoundBtn">播放节气声景</button>
+            <button class="btn btn-primary" id="studioToPostmarkBtn">铸造此节气邮戳</button>
+            <button class="btn" id="studioToMailBtn">贴票写慢递</button>
+          </div>
+        </div>
+
+        <!-- 右侧：结构化文化考据面板 -->
+        <div class="studio-info-panel" id="studioInfoPanel">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图二·五：方寸工坊 DIY 邮票自由设计台 ==================== -->
+    <section class="view-section" id="view-diy">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">UGC STAMP CO-CREATION STUDIO · 用户共创工坊</div>
+          <h1 class="section-title">方寸工坊 · 邮票自由设计台</h1>
+          <p class="section-desc">内置 6 大类共 60 枚中式节气与邮政矢量素材、12 套中国传统色票基、8 种程序化底纹与 6 种邮票画框；支持直接拖拽排版、改色旋转、导出透明齿孔 PNG，并一键贴入「节气慢递」寄出。</p>
+        </div>
+        <div class="filter-bar">
+          <span style="font-size: 0.78rem; color: var(--ink-muted);">灵感模板：</span>
+          <div id="diyTemplatesBar" style="display: flex; gap: 0.4rem; flex-wrap: wrap;"></div>
+        </div>
+      </div>
+
+      <div class="diy-layout">
+        <!-- 左侧：足量素材库与样式配置 -->
+        <div class="panel-card">
+          <div class="diy-tabs-bar">
+            <button class="chip active" data-diy-tab="assets">① 60 枚矢量素材库</button>
+            <button class="chip" data-diy-tab="base">② 票基·底纹·画框</button>
+            <button class="chip" data-diy-tab="text">③ 邮票文字与铭记</button>
+          </div>
+
+          <!-- Pane 1: 60 枚素材库 -->
+          <div class="diy-panel-pane" id="diyPane-assets" style="display: block;">
+            <div class="filter-bar" id="diyCatTabs"></div>
+            <div class="diy-sticker-grid" id="diyStickerGrid"></div>
+            <div style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.65rem;">
+              提示：点击任意素材即可叠加到右侧邮票画布，支持无限组合、自由改色与缩放旋转。
+            </div>
+          </div>
+
+          <!-- Pane 2: 票基、底纹、画框 -->
+          <div class="diy-panel-pane" id="diyPane-base" style="display: none;">
+            <div class="form-label">12 套中国传统色票基预设</div>
+            <div class="diy-palette-grid" id="diyPaletteGrid"></div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="diyColorTop">自定义顶色 / 上境色</label>
+                <input type="color" class="form-input" id="diyColorTop" value="#28464B" style="height: 38px; padding: 3px;" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="diyColorBottom">自定义底色 / 下境色</label>
+                <input type="color" class="form-input" id="diyColorBottom" value="#D98E94" style="height: 38px; padding: 3px;" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="diyPatternSelect">程序化艺术底纹 (8种)</label>
+                <select class="form-select" id="diyPatternSelect"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="diyFrameSelect">邮票画框形制 (6种)</label>
+                <select class="form-select" id="diyFrameSelect"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="diyBgTermSelect">或导入官方 24 枚节气插画进行二次创作</label>
+              <select class="form-select" id="diyBgTermSelect"></select>
+            </div>
+          </div>
+
+          <!-- Pane 3: 邮票文字与铭记 -->
+          <div class="diy-panel-pane" id="diyPane-text" style="display: none;">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="diyTitleInput">右上竖排标题（如节气或词牌）</label>
+                <input class="form-input" id="diyTitleInput" value="惊蛰" maxlength="5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="diyDegInput">左上太阳黄经 / 面值</label>
+                <input class="form-input" id="diyDegInput" value="345°" maxlength="8" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="diySubInput">底部诗意副标 / 三候注脚</label>
+              <input class="form-input" id="diySubInput" value="一雷惊蛰始 · 桃始华" maxlength="24" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="diyCodeInput">自定义编号</label>
+                <input class="form-input" id="diyCodeInput" value="DIY-03" maxlength="12" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="diyColorInk">文字与画框墨色</label>
+                <input type="color" class="form-input" id="diyColorInk" value="#FFFDF8" style="height: 38px; padding: 3px;" />
+              </div>
+            </div>
+
+            <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--ink-soft); cursor: pointer;">
+              <input type="checkbox" id="diyShowMarkChk" checked /> 显示「中国时令邮驿 · 方寸工坊」底部铭记
+            </label>
+          </div>
+        </div>
+
+        <!-- 右侧：600x800 高清可拖拽邮票画布 -->
+        <div class="panel-card diy-stage-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 0.5rem;">
+            <span style="font-size: 0.78rem; color: var(--ink-muted); letter-spacing: 0.06em;">CANVAS 600×800 HD · 直接拖拽画布素材</span>
+            <div style="display: flex; gap: 0.4rem;">
+              <button class="btn" id="diyUndoBtn" style="padding: 0.3rem 0.65rem;">撤销</button>
+              <button class="btn" id="diyRandomBtn" style="padding: 0.3rem 0.65rem;">随机灵感</button>
+              <button class="btn" id="diyClearBtn" style="padding: 0.3rem 0.65rem;">清空素材</button>
+            </div>
+          </div>
+
+          <div class="diy-canvas-wrap">
+            <canvas id="diyStampCanvas" width="600" height="800"></canvas>
+          </div>
+
+          <!-- 选中素材属性编辑条 -->
+          <div class="diy-inspector" id="diySelectedInspector"></div>
+
+          <div style="display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; width: 100%;">
+            <button class="btn btn-dark" id="diySaveBtn">保存至我的作品集</button>
+            <button class="btn" id="diyExportBtn">导出高清 PNG（透明齿孔）</button>
+            <button class="btn btn-primary" id="diySendToMailBtn">贴入「节气慢递」寄出 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 我的自创邮票集 -->
+      <div class="panel-card" style="margin-top: 1.6rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div class="section-kicker" style="margin-bottom: 0.1rem;">MY CO-CREATED STAMPS</div>
+            <h2 style="font-family: var(--font-serif); font-size: 1.18rem;">我的自创邮票作品集（支持直接贴入慢递）</h2>
+          </div>
+        </div>
+        <div class="diy-saved-grid" id="diySavedList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图三：实时气象邮戳台 ==================== -->
+    <section class="view-section" id="view-postmark">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">GENERATIVE METEOROLOGICAL POSTMARK · 算法时空印记</div>
+          <h1 class="section-title">实时气象“时空邮戳”铸造台</h1>
+          <p class="section-desc">接入地理坐标、实时天气与节气刻度，通过生成艺术算法铸造全网唯一的数字邮戳（晴日日晷纹、雨日水波纹、风日斜流纹、雪日六棱结晶纹）。</p>
+        </div>
+      </div>
+
+      <div class="postmark-layout">
+        <div class="panel-card">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pmCityPreset">选择城市（自动匹配经纬度）</label>
+              <select class="form-select" id="pmCityPreset"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pmCityName">邮戳显示地名</label>
+              <input class="form-input" id="pmCityName" value="北京" maxlength="8" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pmTermSelect">关联节气刻度</label>
+              <select class="form-select" id="pmTermSelect"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pmWeather">实时天气算法纹样</label>
+              <select class="form-select" id="pmWeather">
+                <option value="sunny">晴 · 日晷放射纹</option>
+                <option value="rain">雨 · 同心水波涟漪纹</option>
+                <option value="wind">风 · 季风斜向流线纹</option>
+                <option value="snow" selected>雪 · 六棱冰晶雪花纹</option>
+                <option value="fog">雾 · 远山云气叠弧纹</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pmTemp">实时气温：<span id="pmTempVal">2</span>°C</label>
+              <input type="range" id="pmTemp" min="-20" max="40" value="2" style="width: 100%; accent-color: var(--cinnabar); margin-top: 0.4rem;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pmCoords">地理经纬度刻录</label>
+              <input class="form-input" id="pmCoords" value="39.90°N 116.40°E" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pmShape">邮戳形制</label>
+              <select class="form-select" id="pmShape">
+                <option value="circle">传统圆形邮政日戳</option>
+                <option value="square">方形金石篆刻印戳</option>
+                <option value="ecliptic">双环黄道天文戳</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pmColor">印泥中国色</label>
+              <select class="form-select" id="pmColor">
+                <option value="#B83B2A">朱砂印泥红</option>
+                <option value="#1F2421">徽墨松烟黑</option>
+                <option value="#28464B">青黛松花蓝</option>
+                <option value="#8C5A2B">古铜赭石棕</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 1.2rem;">
+            <button class="btn btn-primary" id="stampActionBtn">落印盖戳（触发印泥质感）</button>
+            <button class="btn btn-dark" id="downloadPostmarkBtn">导出高清 PNG 邮戳</button>
+            <button class="btn" id="usePostmarkForMailBtn">带上此邮戳去写慢递 →</button>
+          </div>
+        </div>
+
+        <div class="panel-card postmark-canvas-stage">
+          <div style="font-size: 0.8rem; color: var(--ink-muted); letter-spacing: 0.08em;">
+            REALTIME CANVAS GENERATIVE POSTMARK · 640×640 HD
+          </div>
+          <div class="postmark-paper-pad" id="postmarkPaperPad">
+            <canvas id="postmarkCanvas" width="640" height="640"></canvas>
+          </div>
+          <div id="postmarkCountdownTip" style="font-size: 0.84rem; color: var(--jade); text-align: center;">
+            <!-- 自动填充距下一节气倒计时 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图四：节气慢递 ==================== -->
+    <section class="view-section" id="view-slowmail">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">SOLAR-TERM SLOW MAIL · 重建等待美学</div>
+          <h1 class="section-title">节气慢递 · 封存此刻寄往下一时令</h1>
+          <p class="section-desc">挑选一枚节气邮票，盖上你铸造的实时气象邮戳，写下此刻心境并约定在下一个节气交节时刻开启，同步点亮你的二十四节气集邮册。</p>
+        </div>
+      </div>
+
+      <div class="slowmail-layout">
+        <div class="panel-card">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="mailStampSelect">贴附节气邮票</label>
+              <select class="form-select" id="mailStampSelect"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mailTargetTerm">约定开启节气</label>
+              <select class="form-select" id="mailTargetTerm"></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="mailTo">收件人称呼</label>
+              <input class="form-input" id="mailTo" value="未来的自己" maxlength="16" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mailFrom">寄件人署名</label>
+              <input class="form-input" id="mailFrom" value="方寸旅人" maxlength="16" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="mailToEmail">收件人 Email（用于 .eml 真邮件）</label>
+              <input class="form-input" id="mailToEmail" type="email" placeholder="例如：friend@qq.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mailSubject">Email 邮件主题</label>
+              <input class="form-input" id="mailSubject" value="【方寸时令】一封附带节气邮票与气象邮戳的来信" maxlength="60" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mailMessage">慢递寄语</label>
+            <textarea class="form-textarea" id="mailMessage" rows="4" maxlength="180">大雪时节，窗外微寒。盖一枚此刻的气象邮戳，把这一刻的宁静封存下来，待下一个节气冬至阳生时，再拆封看看自己走过的路。</textarea>
+          </div>
+
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="exportEmlBtn">导出 .eml 真邮件（内嵌邮票直发）</button>
+            <button class="btn btn-dark" id="sendSlowMailBtn">封存至本地信箱</button>
+            <button class="btn" id="jumpToPostmarkFromMailBtn">修改邮戳</button>
+            <button class="btn" id="jumpToDiyFromMailBtn">自创邮票</button>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.55rem;">
+            说明：导出的 <code>.eml</code> 为标准 MIME 电子邮件草稿（内嵌节气/自创邮票与实时气象邮戳 PNG，无需图床），用 Outlook / Foxmail / 网易邮箱大师 / Apple Mail 双击即可直接点击发送。
+          </div>
+          <div id="mailCustomStampNotice" style="display: none; margin-top: 0.7rem; font-size: 0.8rem; color: var(--jade); background: rgba(40,70,75,0.08); padding: 0.45rem 0.75rem; border-radius: 8px; justify-content: space-between; align-items: center;">
+            <span id="mailCustomStampText">当前贴附：自创邮票</span>
+            <button class="btn" id="clearCustomMailStampBtn" style="padding: 0.18rem 0.55rem; font-size: 0.74rem;">切回官方24节气邮票</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="postcard-preview" id="postcardPreview">
+            <div class="postcard-left">
+              <div>
+                <div style="font-size: 0.76rem; color: var(--cinnabar); letter-spacing: 0.12em; margin-bottom: 0.45rem;">
+                  中国时令邮驿 · 节气慢递明信片
+                </div>
+                <div style="font-family: var(--font-serif); font-size: 0.96rem; margin-bottom: 0.5rem;">
+                  致 <strong id="pcTo">未来的自己</strong>：
+                </div>
+                <div class="postcard-msg" id="pcMsg"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.78rem; color: var(--ink-muted); margin-top: 1rem;">
+                <span id="pcDeliveryMeta">约定开启：冬至（270°）</span>
+                <span style="font-family: var(--font-serif); color: var(--ink);" id="pcFrom">—— 方寸旅人</span>
+              </div>
+            </div>
+
+            <div class="postcard-right">
+              <div class="postcard-stamp-corner">
+                <img id="pcPostmarkImg" class="postcard-postmark-overlay" alt="实时气象邮戳" />
+                <div class="postcard-mini-stamp" id="pcMiniStampBox">
+                  <img id="pcCustomStampImg" alt="自创邮票" style="display: none; width: 100%; height: 100%; object-fit: contain;" />
+                  <div class="postcard-mini-stamp-inner" id="pcStampInner">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+                      <span id="pcStampDeg">255°</span>
+                      <span style="writing-mode: vertical-rl; font-size: 0.92rem;" id="pcStampName">大雪</span>
+                    </div>
+                    <div style="font-size: 0.55rem; opacity: 0.85;" id="pcStampCode">24-21</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top: auto; border-top: 1px dashed var(--line); padding-top: 0.7rem;">
+                <div style="font-size: 0.72rem; color: var(--ink-muted); margin-bottom: 0.25rem;">关联古籍时令注脚</div>
+                <div id="pcStampQuote" style="font-family: var(--font-serif); font-size: 0.8rem; color: var(--ink-soft);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已封存的慢递信箱 -->
+      <div class="panel-card" style="margin-top: 1.8rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <div class="section-kicker" style="margin-bottom: 0.1rem;">SLOW MAIL ARCHIVE</div>
+            <h2 style="font-family: var(--font-serif); font-size: 1.2rem;">我的时空慢递信箱（本地持久化存储）</h2>
+          </div>
+          <span style="font-size: 0.82rem; color: var(--ink-muted);" id="mailboxCountText">共封存 1 封慢递</span>
+        </div>
+        <div class="mailbox-list" id="mailboxList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 模拟 NFC 碰一碰演示弹窗 -->
+  <div class="nfc-overlay" id="nfcOverlay">
+    <div class="nfc-modal">
+      <div class="nfc-rings">NFC</div>
+      <h3 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 0.35rem;">模拟手机轻触实体 NFC 节气邮票</h3>
+      <p style="font-size: 0.84rem; color: var(--ink-soft);">
+        实体邮票背面贴装 NTAG215 芯片写入对应 URL 锚点（如 <code>?stamp=jingzhe</code>）。点击下方任意一枚样张，模拟现场“一碰苏醒”效果：
+      </p>
+      <div class="nfc-choice-grid">
+        <button class="btn" data-nfc-term="jingzhe" style="justify-content: center;">碰触 · 惊蛰 345°</button>
+        <button class="btn" data-nfc-term="mangzhong" style="justify-content: center;">碰触 · 芒种 75°</button>
+        <button class="btn" data-nfc-term="bailu" style="justify-content: center;">碰触 · 白露 165°</button>
+        <button class="btn" data-nfc-term="daxue" style="justify-content: center;">碰触 · 大雪 255°</button>
+      </div>
+      <button class="btn" id="closeNfcBtn" style="margin-top: 1.1rem;">取消</button>
+    </div>
+  </div>
+
+  <!-- 提示条 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="diy_assets.js"></script>
+  <script src="app.js"></script>
+  <script src="diy_studio.js"></script>
+</body>
+</html>

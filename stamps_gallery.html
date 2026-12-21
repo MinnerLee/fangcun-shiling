@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《方寸时令》二十四节气 24 枚邮票全集案例图鉴</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .gallery-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .sheets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.4rem;
+      margin-bottom: 2.2rem;
+    }
+    .sheet-card {
+      background: var(--paper-light);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .sheet-card img {
+      width: 100%;
+      display: block;
+      cursor: zoom-in;
+      transition: transform 0.28s ease;
+    }
+    .sheet-card:hover img {
+      transform: scale(1.015);
+    }
+    .sheet-caption {
+      padding: 0.85rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--line);
+    }
+    .stamps-24-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 1.25rem;
+    }
+    .stamp-case-card {
+      background: var(--paper-light);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.8rem;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      position: relative;
+    }
+    .stamp-case-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-strong);
+    }
+    .stamp-case-card.featured {
+      border-color: var(--cinnabar);
+    }
+    .stamp-case-img-wrap {
+      background: #F5EFE4;
+      border-radius: 8px;
+      padding: 0.45rem;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+    }
+    .stamp-case-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 22, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .lightbox-overlay.open {
+      display: flex;
+    }
+    .lightbox-box {
+      background: var(--paper-light);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      max-width: 920px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.6rem;
+      box-shadow: var(--shadow-strong);
+    }
+    .compare-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin: 1rem 0;
+    }
+    .compare-box {
+      background: #F5EFE4;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+    .compare-box img {
+      max-height: 360px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 0.5rem;
+    }
+    @media (max-width: 720px) {
+      .sheets-grid { grid-template-columns: 1fr; }
+      .compare-pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" onclick="location.href='index.html'">
+      <div class="brand-seal"><span>方</span><span>寸</span><span>时</span><span>令</span></div>
+      <div>
+        <div class="brand-title">24 枚节气邮票案例全集</div>
+        <div class="brand-sub">AI 艺术版画版 + 参数化精准矢量 SVG 版 · 双轨交付</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="index.html" style="text-decoration: none;">← 返回交互原型主页</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="gallery-hero">
+      <div>
+        <div class="section-kicker">FOUR SEASONS COLLECTOR SHEETS</div>
+        <h1 class="section-title">四季全彩艺术参考大版张（4 套 × 6 枚）</h1>
+        <p class="section-desc">可直接用于《ICT与艺术》课程汇报 PPT、海报主视觉及实体打样风格定调（点击可放大查看高清原图）。</p>
+      </div>
+    </div>
+
+    <div class="sheets-grid">
+      <div class="sheet-card">
+        <img src="stamps/sheets/spring_sheet.jpg" alt="春季六节气邮票大版张" onclick="openSheetZoom(this.src, '春季六节气大版张（立春 315° – 谷雨 30°）')" />
+        <div class="sheet-caption">
+          <div><strong style="font-family: var(--font-serif);">春 · 万物生发（24-01 至 24-06）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立春 · 雨水 · ★惊蛰 · 春分 · 清明 · 谷雨</div></div>
+          <a class="btn" href="stamps/sheets/spring_sheet.jpg" download="方寸时令_春季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+        </div>
+      </div>
+      <div class="sheet-card">
+        <img src="stamps/sheets/summer_sheet.jpg" alt="夏季六节气邮票大版张" onclick="openSheetZoom(this.src, '夏季六节气大版张（立夏 45° – 大暑 120°）')" />
+        <div class="sheet-caption">
+          <div><strong style="font-family: var(--font-serif);">夏 · 繁茂农忙（24-07 至 24-12）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立夏 · 小满 · ★芒种 · 夏至 · 小暑 · 大暑</div></div>
+          <a class="btn" href="stamps/sheets/summer_sheet.jpg" download="方寸时令_夏季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+        </div>
+      </div>
+      <div class="sheet-card">
+        <img src="stamps/sheets/autumn_sheet.jpg" alt="秋季六节气邮票大版张" onclick="openSheetZoom(this.src, '秋季六节气大版张（立秋 135° – 霜降 210°）')" />
+        <div class="sheet-caption">
+          <div><strong style="font-family: var(--font-serif);">秋 · 清肃丰藏（24-13 至 24-18）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立秋 · 处暑 · ★白露 · 秋分 · 寒露 · 霜降</div></div>
+          <a class="btn" href="stamps/sheets/autumn_sheet.jpg" download="方寸时令_秋季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+        </div>
+      </div>
+      <div class="sheet-card">
+        <img src="stamps/sheets/winter_sheet.jpg" alt="冬季六节气邮票大版张" onclick="openSheetZoom(this.src, '冬季六节气大版张（立冬 225° – 大寒 300°）')" />
+        <div class="sheet-caption">
+          <div><strong style="font-family: var(--font-serif);">冬 · 闭藏待春（24-19 至 24-24）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立冬 · 小雪 · ★大雪 · 冬至 · 小寒 · 大寒</div></div>
+          <a class="btn" href="stamps/sheets/winter_sheet.jpg" download="方寸时令_冬季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-hero">
+      <div>
+        <div class="section-kicker">24 INDIVIDUAL STAMPS CATALOG</div>
+        <h2 class="section-title">24 枚独立单票全集（双风格切换 & 点击对照详情）</h2>
+      </div>
+      <div class="filter-bar">
+        <button class="chip active" data-style-mode="ai">AI 艺术版画单票 (PNG)</button>
+        <button class="chip" data-style-mode="svg">参数化矢量单票 (SVG)</button>
+        <span style="width: 1px; height: 18px; background: var(--line); margin: 0 0.2rem;"></span>
+        <button class="chip active" data-season-f="all">全部 24</button>
+        <button class="chip" data-season-f="featured">精选 4 枚</button>
+        <button class="chip" data-season-f="spring">春</button>
+        <button class="chip" data-season-f="summer">夏</button>
+        <button class="chip" data-season-f="autumn">秋</button>
+        <button class="chip" data-season-f="winter">冬</button>
+      </div>
+    </div>
+
+    <div class="stamps-24-grid" id="stamps24Grid"></div>
+  </main>
+
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <div class="lightbox-box" id="lightboxBox"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const TERMS = window.SOLAR_TERMS;
+    let styleMode = 'ai';
+    let seasonFilter = 'all';
+
+    function renderGrid() {
+      const grid = document.getElementById('stamps24Grid');
+      const list = TERMS.filter(t => {
+        if (seasonFilter === 'all') return true;
+        if (seasonFilter === 'featured') return t.featured;
+        return t.season === seasonFilter;
+      });
+      grid.innerHTML = list.map(t => {
+        const src = styleMode === 'ai'
+          ? `stamps/ai/${t.code}_${t.id}.png`
+          : `stamps/${t.code}_${t.id}.svg`;
+        return `
+          <div class="stamp-case-card ${t.featured ? 'featured' : ''}" onclick="openStampDetail('${t.id}')">
+            ${t.featured ? '<span class="featured-ribbon">精选核心样张</span>' : ''}
+            <div class="stamp-case-img-wrap">
+              <img src="${src}" alt="${t.name}邮票" loading="lazy" />
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <strong style="font-family:var(--font-serif); font-size:1.05rem;">${t.name}</strong>
+                <span style="font-size:0.8rem; color:var(--cinnabar); font-weight:600;">☉ ${t.longitude}°</span>
+              </div>
+              <div style="font-size:0.75rem; color:var(--ink-muted);">${t.code} · ${t.dateRange}</div>
+              <div style="font-size:0.76rem; color:var(--ink-soft); margin-top:0.2rem;">${t.phenology.map(p => p.name).join(' · ')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openStampDetail(id) {
+      const t = TERMS.find(x => x.id === id);
+      const aiSrc = `stamps/ai/${t.code}_${t.id}.png`;
+      const svgSrc = `stamps/${t.code}_${t.id}.svg`;
+      document.getElementById('lightboxBox').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--line); padding-bottom:0.75rem;">
+          <div>
+            <span style="font-size:0.76rem; color:var(--cinnabar); font-weight:600;">${t.code} · ${t.seasonZh}季 · 黄经 ${t.longitude}°</span>
+            <h2 style="font-family:var(--font-serif); font-size:1.55rem;">${t.name} <span style="font-size:0.9rem; color:var(--ink-muted); font-weight:400;">${t.pinyin}</span></h2>
+          </div>
+          <button class="btn" onclick="closeLightbox()">关闭</button>
+        </div>
+
+        <div class="compare-pair">
+          <div class="compare-box">
+            <img src="${aiSrc}" alt="${t.name} AI版画版" />
+            <div style="font-size:0.82rem; font-weight:600; margin-bottom:0.4rem;">AI 艺术版画单票（PNG）</div>
+            <a class="btn btn-primary" href="${aiSrc}" download="${t.code}_${t.name}_版画版.png" style="text-decoration:none;">下载 PNG 单票</a>
+          </div>
+          <div class="compare-box">
+            <img src="${svgSrc}" alt="${t.name} 矢量版" />
+            <div style="font-size:0.82rem; font-weight:600; margin-bottom:0.4rem;">参数化精准矢量单票（SVG）</div>
+            <a class="btn btn-dark" href="${svgSrc}" download="${t.code}_${t.name}_矢量版.svg" style="text-decoration:none;">下载 SVG 矢量</a>
+          </div>
+        </div>
+
+        <div class="quote-block">
+          <div class="quote-text">“${t.quote.text}”</div>
+          <div class="quote-source">出处：${t.quote.source} ｜ 关联先贤：${t.sage.name}（${t.sage.dynasty}）—— ${t.sage.deed}</div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-top:1rem;">
+          <span style="font-size:0.82rem; color:var(--ink-soft);">三候：${t.phenology.map(p => `${p.name}（${p.desc}）`).join('；')}</span>
+          <a class="btn btn-nfc" href="index.html?stamp=${t.id}" style="text-decoration:none;">在原型中唤醒此邮票动态体验 →</a>
+        </div>
+      `;
+      document.getElementById('lightboxOverlay').classList.add('open');
+    }
+
+    function openSheetZoom(src, title) {
+      document.getElementById('lightboxBox').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+          <h3 style="font-family:var(--font-serif);">${title}</h3>
+          <button class="btn" onclick="closeLightbox()">关闭</button>
+        </div>
+        <img src="${src}" style="width:100%; border-radius:10px; display:block;" />
+      `;
+      document.getElementById('lightboxOverlay').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxOverlay').classList.remove('open');
+    }
+
+    document.getElementById('lightboxOverlay').addEventListener('click', e => {
+      if (e.target.id === 'lightboxOverlay') closeLightbox();
+    });
+
+    document.querySelectorAll('[data-style-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        styleMode = btn.dataset.styleMode;
+        document.querySelectorAll('[data-style-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        renderGrid();
+      });
+    });
+
+    document.querySelectorAll('[data-season-f]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        seasonFilter = btn.dataset.seasonF;
+        document.querySelectorAll('[data-season-f]').forEach(b => b.classList.toggle('active', b === btn));
+        renderGrid();
+      });
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
