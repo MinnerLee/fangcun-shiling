@@ -165,6 +165,81 @@
     return TERMS.find(t => t.id === id) || TERMS[0];
   }
 
+  // 创意表达②：微型「昼夜光比环」（鎏金弧=白昼时长，青黛弧=黑夜时长，外轨朱砂点=太阳黄经方位）
+  function buildDaylightRingSvg(term, size = 56) {
+    const dayH = Number(term.climate && term.climate.daylightHours) || 12;
+    const dayFrac = Math.max(0.05, Math.min(0.95, dayH / 24));
+    const cx = 50, cy = 50, r = 34;
+    const circ = 2 * Math.PI * r;
+    const dayLen = circ * dayFrac;
+    // 让白昼鎏金弧对称分布在圆环正上方（以 12 点钟为中点）
+    const startDeg = -90 - (dayFrac * 360) / 2;
+    // 外轨朱砂太阳点按黄经角度运行（春分 0° 在正东 0°，夏至 90° 在正顶 -90°）
+    const sunRad = (-term.longitude * Math.PI) / 180;
+    const sx = cx + Math.cos(sunRad) * 44;
+    const sy = cy + Math.sin(sunRad) * 44;
+    const strokeW = size <= 24 ? 13 : 9;
+    const centerText = size >= 48
+      ? `<text x="50" y="48" text-anchor="middle" fill="#1F2421" font-family="Georgia, serif" font-size="16" font-weight="700">${dayH.toFixed(1)}</text>
+         <text x="50" y="62" text-anchor="middle" fill="#7B827C" font-size="9.5">昼/h</text>`
+      : '';
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true" style="flex-shrink: 0; display: block;">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(184,160,120,0.32)" stroke-width="1.2" stroke-dasharray="2.5 2.5" />
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="#28464B" stroke-width="${strokeW}" />
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="#D4A243" stroke-width="${strokeW}" stroke-linecap="round"
+          stroke-dasharray="${dayLen.toFixed(2)} ${circ.toFixed(2)}"
+          transform="rotate(${startDeg.toFixed(2)} 50 50)" />
+        <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${size <= 24 ? 6.5 : 4.6}" fill="#B83B2A" stroke="#FFFDF8" stroke-width="1.6" />
+        ${centerText}
+      </svg>
+    `;
+  }
+
+  // 创意表达①：「齿孔即黄道」—— 邮票四边 24 枚微光天文齿孔（顺时针 6+6+6+6=24，当前节气亮起朱砂太阳点，点击可切换节气）
+  function renderStudioPerfRing(activeTerm) {
+    const svg = document.getElementById('studioEclipticPerfSvg');
+    if (!svg) return;
+    const W = 360, H = 480, pad = 9;
+    const coords = [];
+    // 顶边 6 枚（立春→谷雨）
+    for (let i = 0; i < 6; i++) coords.push({ x: 42 + i * ((W - 84) / 5), y: pad });
+    // 右边 6 枚（立夏→大暑）
+    for (let i = 0; i < 6; i++) coords.push({ x: W - pad, y: 52 + i * ((H - 104) / 5) });
+    // 底边 6 枚（立秋→霜降，从右到左）
+    for (let i = 0; i < 6; i++) coords.push({ x: (W - 42) - i * ((W - 84) / 5), y: H - pad });
+    // 左边 6 枚（立冬→大寒，从下到上）
+    for (let i = 0; i < 6; i++) coords.push({ x: pad, y: (H - 52) - i * ((H - 104) / 5) });
+
+    svg.innerHTML = TERMS.map((term, idx) => {
+      const pt = coords[idx];
+      const isAct = term.id === activeTerm.id;
+      return `
+        <g class="perf-notch" data-perf-term="${term.id}" tabindex="0" role="button" aria-label="第${idx + 1}齿：${term.name}，黄经${term.longitude}度">
+          <title>第 ${idx + 1}/24 齿 · ${term.name}（黄经 ${term.longitude}° · 昼长 ${term.climate.daylightHours}h）</title>
+          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="10" fill="transparent" />
+          ${isAct ? `<circle class="perf-sun-pulse" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="8.5" fill="rgba(184,59,42,0.22)" stroke="#D4A243" stroke-width="1.3" />` : ''}
+          <circle class="perf-dot" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}"
+            r="${isAct ? 4.8 : 2.8}"
+            fill="${isAct ? '#B83B2A' : 'rgba(166,138,86,0.62)'}"
+            stroke="${isAct ? '#FFFDF8' : 'rgba(255,253,248,0.85)'}"
+            stroke-width="${isAct ? 1.6 : 0.9}" />
+        </g>
+      `;
+    }).join('');
+
+    svg.querySelectorAll('[data-perf-term]').forEach(el => {
+      const pick = () => {
+        selectTerm(el.dataset.perfTerm);
+        showToast(`齿孔刻度切换：${getTerm(el.dataset.perfTerm).name}`);
+      };
+      el.addEventListener('click', e => { e.stopPropagation(); pick(); });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+      });
+    });
+  }
+
   function formatDateDot(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -449,9 +524,15 @@
             <span style="font-size: 0.76rem; color: var(--cinnabar); font-weight: 600;">${t.featured ? '★ 精选深度样张' : '二十四节气标准票'} · ${t.code}</span>
             <h2 style="font-family: var(--font-serif); font-size: 1.65rem; margin-top: 0.1rem;">${t.name} <span style="font-size: 0.85rem; color: var(--ink-muted); font-weight: 400;">${t.pinyin}</span></h2>
           </div>
-          <div style="text-align: right;">
-            <div style="font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; color: var(--jade);">${t.longitude}°</div>
-            <div style="font-size: 0.72rem; color: var(--ink-muted);">太阳黄经面值</div>
+          <div class="daylight-ring-card" title="昼夜光比环：鎏金弧为白昼时长，青黛弧为黑夜时长，外轨朱砂点为太阳黄经方位">
+            ${buildDaylightRingSvg(t, 52)}
+            <div class="daylight-ring-meta">
+              <div style="font-size: 0.72rem; color: var(--ink-muted);">昼夜光比 · 黄经 ${t.longitude}°</div>
+              <div class="daylight-legend-row">
+                <span><i class="dl-dot" style="background:#D4A243;"></i>昼 ${t.climate.daylightHours}h</span>
+                <span><i class="dl-dot" style="background:#28464B;"></i>夜 ${(24 - t.climate.daylightHours).toFixed(1)}h</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -522,9 +603,12 @@
         <div class="stamp-card ${t.featured ? 'featured' : ''}" data-grid-term="${t.id}" tabindex="0" role="button" aria-label="${t.name}，黄经${t.longitude}度，${isCol ? '已收藏，' : ''}点击进入互动体验" style="padding: 8px;">
           ${t.featured ? '<span class="featured-ribbon">精选动态样张</span>' : ''}
           <img src="stamps/ai/${t.code}_${t.id}.png?v=6" alt="${t.name}节气概念邮票（黄经${t.longitude}°）" loading="lazy" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
-          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0.45rem 0.2rem 0.1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0.2rem 0.1rem; gap: 0.3rem;">
             <strong style="font-family: var(--font-serif); font-size: 0.96rem;">${t.name}</strong>
-            <span style="font-size: 0.76rem; color: var(--cinnabar); font-weight: 600;">${t.longitude}° · ${t.code}</span>
+            <span style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--ink-muted);" title="昼长 ${t.climate.daylightHours}h / 夜长 ${(24 - t.climate.daylightHours).toFixed(1)}h · 黄经 ${t.longitude}°">
+              ${buildDaylightRingSvg(t, 18)}
+              <span>${t.code}</span>
+            </span>
           </div>
           ${isCol ? '<div class="collected-mark" title="已收入集邮册">藏</div>' : ''}
         </div>
@@ -739,12 +823,14 @@
       baseImg.alt = `${t.name} 节气邮票`;
     }
     const badge = document.getElementById('studioLiveBadge');
+    const termIdx = TERMS.findIndex(x => x.id === t.id) + 1;
     if (badge) {
       badge.textContent = t.featured
-        ? `★ ${t.name} ${t.longitude}° · 专属动态物候层`
-        : `${t.name} ${t.longitude}° · 四季实时光影粒子层`;
+        ? `★ ${t.name} · 第 ${termIdx}/24 齿点亮 · 专属物候层`
+        : `${t.name} · 第 ${termIdx}/24 齿点亮 · 四季光影层`;
     }
-    document.getElementById('studioInteractionHint').textContent = `互动提示：${t.interactionHint}`;
+    renderStudioPerfRing(t);
+    document.getElementById('studioInteractionHint').textContent = `互动提示：${t.interactionHint}（四边 24 枚微光齿孔即为黄道刻度，点击任意齿孔可切换节气）`;
 
     // 控制大雪/芒种专属面板显示
     document.getElementById('gnomonSliderBox').classList.toggle('visible', t.id === 'daxue');
@@ -811,9 +897,16 @@
               ${t.name} <span style="font-size: 0.95rem; color: var(--ink-muted); font-weight: 400;">${t.pinyin}</span>
             </h2>
           </div>
-          <div style="text-align: right;">
-            <div style="font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; color: var(--jade);">☉ ${t.longitude}°</div>
-            <div style="font-size: 0.74rem; color: var(--ink-muted);">日照约 ${t.climate.daylightHours} 小时/日</div>
+          <div class="daylight-ring-card" title="昼夜光比环：鎏金弧代表白昼时长，青黛弧代表黑夜时长，外轨朱砂点标示太阳黄经方位">
+            ${buildDaylightRingSvg(t, 64)}
+            <div class="daylight-ring-meta">
+              <div style="font-size: 0.74rem; color: var(--cinnabar); font-weight: 600;">第 ${termIdx}/24 齿 · 黄经 ${t.longitude}°</div>
+              <div class="daylight-legend-row">
+                <span><i class="dl-dot" style="background:#D4A243;"></i>昼 ${t.climate.daylightHours}h</span>
+                <span><i class="dl-dot" style="background:#28464B;"></i>夜 ${(24 - t.climate.daylightHours).toFixed(1)}h</span>
+              </div>
+              <div style="font-size: 0.68rem; color: var(--ink-muted);">鎏金=白昼 · 青黛=黑夜 · 红点=日位</div>
+            </div>
           </div>
         </div>
         <p style="font-family: var(--font-serif); font-size: 1.02rem; color: var(--ink-soft); margin-top: 0.5rem;">诗意注脚：“${t.poem}”</p>

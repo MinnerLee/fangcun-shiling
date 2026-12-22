@@ -124,11 +124,12 @@
         <div class="stamp-stage-wrap">
           <div class="flip-scene">
             <div class="flip-card" id="stampFlipCard">
-              <!-- 票面正面：高清木版画邮票底图 + 透明实时物候动态交互画布 -->
+              <!-- 票面正面：高清宋画邮票底图 + 透明物候动态交互画布 + 24齿孔黄道微光刻度 -->
               <div class="flip-face flip-face-front">
                 <div class="stamp-canvas-shell" id="stampCanvasShell">
                   <img id="studioBaseStampImg" class="studio-base-stamp-img" alt="节气邮票" />
                   <canvas id="stampArtCanvas"></canvas>
+                  <svg class="ecliptic-perf-ring" id="studioEclipticPerfSvg" viewBox="0 0 360 480" aria-label="二十四齿孔黄道天文刻度"></svg>
                   <div class="stamp-live-badge" id="studioLiveBadge">动态物候层 · 互动中</div>
                 </div>
               </div>
