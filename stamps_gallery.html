@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>《方寸时令》二十四节气 24 枚邮票全集案例图鉴</title>
+  <title>《方寸时令》二十四节气 24 枚邮票全集图鉴</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
     .gallery-hero {
@@ -69,9 +69,8 @@
       border-color: var(--cinnabar);
     }
     .stamp-case-img-wrap {
-      background: #F5EFE4;
+      background: transparent;
       border-radius: 8px;
-      padding: 0.45rem;
       display: grid;
       place-items: center;
       aspect-ratio: 3 / 4;
@@ -108,29 +107,27 @@
       padding: 1.6rem;
       box-shadow: var(--shadow-strong);
     }
-    .compare-pair {
+    .detail-split {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.2rem;
+      grid-template-columns: minmax(240px, 310px) 1fr;
+      gap: 1.5rem;
       margin: 1rem 0;
+      align-items: start;
     }
-    .compare-box {
-      background: #F5EFE4;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 0.8rem;
+    .detail-stamp-box {
       text-align: center;
     }
-    .compare-box img {
-      max-height: 360px;
-      max-width: 100%;
+    .detail-stamp-box img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
       object-fit: contain;
       display: block;
-      margin: 0 auto 0.5rem;
+      margin: 0 auto 0.75rem;
+      filter: drop-shadow(0 12px 24px rgba(31, 36, 33, 0.16));
     }
     @media (max-width: 720px) {
       .sheets-grid { grid-template-columns: 1fr; }
-      .compare-pair { grid-template-columns: 1fr; }
+      .detail-split { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -139,8 +136,8 @@
     <div class="brand" onclick="location.href='index.html'">
       <div class="brand-seal"><span>方</span><span>寸</span><span>时</span><span>令</span></div>
       <div>
-        <div class="brand-title">24 枚节气邮票案例全集</div>
-        <div class="brand-sub">AI 艺术版画版 + 参数化精准矢量 SVG 版 · 双轨交付</div>
+        <div class="brand-title">24 枚节气邮票全集图鉴</div>
+        <div class="brand-sub">宋画院体工笔 × 明清雕版线描 · 统一 600×800 高清典藏</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -152,51 +149,48 @@
     <div class="gallery-hero">
       <div>
         <div class="section-kicker">FOUR SEASONS COLLECTOR SHEETS</div>
-        <h1 class="section-title">四季全彩艺术参考大版张（4 套 × 6 枚）</h1>
+        <h1 class="section-title">四季全彩宋画工笔大版张（4 套 × 6 枚）</h1>
         <p class="section-desc">可直接用于《ICT与艺术》课程汇报 PPT、海报主视觉及实体打样风格定调（点击可放大查看高清原图）。</p>
       </div>
     </div>
 
     <div class="sheets-grid">
       <div class="sheet-card">
-        <img src="stamps/sheets/spring_sheet.jpg" alt="春季六节气邮票大版张" onclick="openSheetZoom(this.src, '春季六节气大版张（立春 315° – 谷雨 30°）')" />
+        <img src="stamps/sheets/spring_sheet.jpg?v=3" alt="春季六节气邮票大版张" onclick="openSheetZoom(this.src, '春季六节气大版张（立春 315° – 谷雨 30°）')" />
         <div class="sheet-caption">
           <div><strong style="font-family: var(--font-serif);">春 · 万物生发（24-01 至 24-06）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立春 · 雨水 · ★惊蛰 · 春分 · 清明 · 谷雨</div></div>
-          <a class="btn" href="stamps/sheets/spring_sheet.jpg" download="方寸时令_春季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+          <a class="btn" href="stamps/sheets/spring_sheet.jpg?v=3" download="方寸时令_春季6枚大版张.jpg" style="text-decoration: none;">下载</a>
         </div>
       </div>
       <div class="sheet-card">
-        <img src="stamps/sheets/summer_sheet.jpg" alt="夏季六节气邮票大版张" onclick="openSheetZoom(this.src, '夏季六节气大版张（立夏 45° – 大暑 120°）')" />
+        <img src="stamps/sheets/summer_sheet.jpg?v=3" alt="夏季六节气邮票大版张" onclick="openSheetZoom(this.src, '夏季六节气大版张（立夏 45° – 大暑 120°）')" />
         <div class="sheet-caption">
           <div><strong style="font-family: var(--font-serif);">夏 · 繁茂农忙（24-07 至 24-12）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立夏 · 小满 · ★芒种 · 夏至 · 小暑 · 大暑</div></div>
-          <a class="btn" href="stamps/sheets/summer_sheet.jpg" download="方寸时令_夏季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+          <a class="btn" href="stamps/sheets/summer_sheet.jpg?v=3" download="方寸时令_夏季6枚大版张.jpg" style="text-decoration: none;">下载</a>
         </div>
       </div>
       <div class="sheet-card">
-        <img src="stamps/sheets/autumn_sheet.jpg" alt="秋季六节气邮票大版张" onclick="openSheetZoom(this.src, '秋季六节气大版张（立秋 135° – 霜降 210°）')" />
+        <img src="stamps/sheets/autumn_sheet.jpg?v=3" alt="秋季六节气邮票大版张" onclick="openSheetZoom(this.src, '秋季六节气大版张（立秋 135° – 霜降 210°）')" />
         <div class="sheet-caption">
           <div><strong style="font-family: var(--font-serif);">秋 · 清肃丰藏（24-13 至 24-18）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立秋 · 处暑 · ★白露 · 秋分 · 寒露 · 霜降</div></div>
-          <a class="btn" href="stamps/sheets/autumn_sheet.jpg" download="方寸时令_秋季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+          <a class="btn" href="stamps/sheets/autumn_sheet.jpg?v=3" download="方寸时令_秋季6枚大版张.jpg" style="text-decoration: none;">下载</a>
         </div>
       </div>
       <div class="sheet-card">
-        <img src="stamps/sheets/winter_sheet.jpg" alt="冬季六节气邮票大版张" onclick="openSheetZoom(this.src, '冬季六节气大版张（立冬 225° – 大寒 300°）')" />
+        <img src="stamps/sheets/winter_sheet.jpg?v=3" alt="冬季六节气邮票大版张" onclick="openSheetZoom(this.src, '冬季六节气大版张（立冬 225° – 大寒 300°）')" />
         <div class="sheet-caption">
           <div><strong style="font-family: var(--font-serif);">冬 · 闭藏待春（24-19 至 24-24）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立冬 · 小雪 · ★大雪 · 冬至 · 小寒 · 大寒</div></div>
-          <a class="btn" href="stamps/sheets/winter_sheet.jpg" download="方寸时令_冬季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+          <a class="btn" href="stamps/sheets/winter_sheet.jpg?v=3" download="方寸时令_冬季6枚大版张.jpg" style="text-decoration: none;">下载</a>
         </div>
       </div>
     </div>
 
     <div class="gallery-hero">
       <div>
-        <div class="section-kicker">24 INDIVIDUAL STAMPS CATALOG</div>
-        <h2 class="section-title">24 枚独立单票全集（双风格切换 & 点击对照详情）</h2>
+        <div class="section-kicker">24 INDIVIDUAL STAMPS CATALOG · 600×800 UNIFORM HD</div>
+        <h2 class="section-title">24 枚独立单票全集（点击查看设计解码与下载）</h2>
       </div>
       <div class="filter-bar">
-        <button class="chip active" data-style-mode="ai">AI 艺术版画单票 (PNG)</button>
-        <button class="chip" data-style-mode="svg">参数化矢量单票 (SVG)</button>
-        <span style="width: 1px; height: 18px; background: var(--line); margin: 0 0.2rem;"></span>
         <button class="chip active" data-season-f="all">全部 24</button>
         <button class="chip" data-season-f="featured">精选 4 枚</button>
         <button class="chip" data-season-f="spring">春</button>
@@ -214,9 +208,9 @@
   </div>
 
   <script src="data.js"></script>
+  <script src="design_stories.js"></script>
   <script>
     const TERMS = window.SOLAR_TERMS;
-    let styleMode = 'ai';
     let seasonFilter = 'all';
 
     function renderGrid() {
@@ -227,9 +221,7 @@
         return t.season === seasonFilter;
       });
       grid.innerHTML = list.map(t => {
-        const src = styleMode === 'ai'
-          ? `stamps/ai/${t.code}_${t.id}.png?v=3`
-          : `stamps/${t.code}_${t.id}.svg`;
+        const src = `stamps/ai/${t.code}_${t.id}.png?v=3`;
         return `
           <div class="stamp-case-card ${t.featured ? 'featured' : ''}" onclick="openStampDetail('${t.id}')">
             ${t.featured ? '<span class="featured-ribbon">精选核心样张</span>' : ''}
@@ -252,37 +244,45 @@
     function openStampDetail(id) {
       const t = TERMS.find(x => x.id === id);
       const aiSrc = `stamps/ai/${t.code}_${t.id}.png?v=3`;
-      const svgSrc = `stamps/${t.code}_${t.id}.svg`;
+      const story = (window.STAMP_DESIGN_STORIES && window.STAMP_DESIGN_STORIES[t.id]) || null;
+      const storyBlock = story ? `
+        <div class="design-story-card" style="margin-top: 0;">
+          <div class="design-story-kicker">票面设计解码 · 为什么要这样画？</div>
+          <div class="design-story-headline">${story.headline}</div>
+          <div class="design-motif-tags">
+            ${story.motifs.map(m => `<span class="design-motif-tag">✦ ${m}</span>`).join('')}
+          </div>
+          <div class="design-story-body">${story.story}</div>
+        </div>
+      ` : '';
+
       document.getElementById('lightboxBox').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--line); padding-bottom:0.75rem;">
           <div>
-            <span style="font-size:0.76rem; color:var(--cinnabar); font-weight:600;">${t.code} · ${t.seasonZh}季 · 黄经 ${t.longitude}°</span>
+            <span style="font-size:0.76rem; color:var(--cinnabar); font-weight:600;">${t.code} · ${t.seasonZh}季 · 黄经 ${t.longitude}° · 600×800 HD</span>
             <h2 style="font-family:var(--font-serif); font-size:1.55rem;">${t.name} <span style="font-size:0.9rem; color:var(--ink-muted); font-weight:400;">${t.pinyin}</span></h2>
           </div>
           <button class="btn" onclick="closeLightbox()">关闭</button>
         </div>
 
-        <div class="compare-pair">
-          <div class="compare-box">
-            <img src="${aiSrc}" alt="${t.name} AI版画版" />
-            <div style="font-size:0.82rem; font-weight:600; margin-bottom:0.4rem;">AI 艺术版画单票（PNG）</div>
-            <a class="btn btn-primary" href="${aiSrc}" download="${t.code}_${t.name}_版画版.png" style="text-decoration:none;">下载 PNG 单票</a>
+        <div class="detail-split">
+          <div class="detail-stamp-box">
+            <img src="${aiSrc}" alt="${t.name} 宋画工笔邮票" />
+            <a class="btn btn-primary" href="${aiSrc}" download="${t.code}_${t.name}_600x800.png" style="text-decoration:none; width:100%; justify-content:center;">下载高清 PNG 单票 (600×800)</a>
           </div>
-          <div class="compare-box">
-            <img src="${svgSrc}" alt="${t.name} 矢量版" />
-            <div style="font-size:0.82rem; font-weight:600; margin-bottom:0.4rem;">参数化精准矢量单票（SVG）</div>
-            <a class="btn btn-dark" href="${svgSrc}" download="${t.code}_${t.name}_矢量版.svg" style="text-decoration:none;">下载 SVG 矢量</a>
+          <div style="display:flex; flex-direction:column; gap:0.85rem;">
+            ${storyBlock}
+            <div class="quote-block">
+              <div class="quote-text">“${t.quote.text}”</div>
+              <div class="quote-source">出处：${t.quote.source} ｜ 关联先贤：${t.sage.name}（${t.sage.dynasty}）—— ${t.sage.deed}</div>
+            </div>
+            <div style="font-size:0.82rem; color:var(--ink-soft);">
+              <strong>三候物候：</strong>${t.phenology.map(p => `${p.name}（${p.desc}）`).join('；')}
+            </div>
+            <div style="margin-top:0.2rem;">
+              <a class="btn btn-nfc" href="index.html?stamp=${t.id}" style="text-decoration:none;">在「方寸苏醒」中唤醒动态交互体验 →</a>
+            </div>
           </div>
-        </div>
-
-        <div class="quote-block">
-          <div class="quote-text">“${t.quote.text}”</div>
-          <div class="quote-source">出处：${t.quote.source} ｜ 关联先贤：${t.sage.name}（${t.sage.dynasty}）—— ${t.sage.deed}</div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-top:1rem;">
-          <span style="font-size:0.82rem; color:var(--ink-soft);">三候：${t.phenology.map(p => `${p.name}（${p.desc}）`).join('；')}</span>
-          <a class="btn btn-nfc" href="index.html?stamp=${t.id}" style="text-decoration:none;">在原型中唤醒此邮票动态体验 →</a>
         </div>
       `;
       document.getElementById('lightboxOverlay').classList.add('open');
@@ -305,14 +305,6 @@
 
     document.getElementById('lightboxOverlay').addEventListener('click', e => {
       if (e.target.id === 'lightboxOverlay') closeLightbox();
-    });
-
-    document.querySelectorAll('[data-style-mode]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        styleMode = btn.dataset.styleMode;
-        document.querySelectorAll('[data-style-mode]').forEach(b => b.classList.toggle('active', b === btn));
-        renderGrid();
-      });
     });
 
     document.querySelectorAll('[data-season-f]').forEach(btn => {
