@@ -19,10 +19,15 @@
     frameId: 'classic',
     bgImageTermId: '', // 可选叠加官方24枚AI画底
     bgImageObj: null,
+    photoDataUrl: '', // 用户上传的本地窗外照片
+    photoImg: null,
+    photoFilter: 'song',
+    photoScale: 1,
+    paperTexture: true,
     title: '惊蛰',
     deg: '345°',
-    subtitle: '一雷惊蛰始 · 桃始华',
-    code: 'DIY-03',
+    subtitle: '你那边的桃花开了吗？',
+    code: '长春→南方',
     showPostalMark: true,
     activePanelTab: 'assets',
     activeCat: 'all',
@@ -33,9 +38,11 @@
   };
 
   let uidCounter = 1;
-  let dragging = false;
+  let dragMode = null; // 'move' | 'scale' | 'rotate'
   let dragOffsetX = 0;
   let dragOffsetY = 0;
+  let snapGuideX = false;
+  let snapGuideY = false;
 
   function loadSavedStamps() {
     try {
@@ -62,6 +69,9 @@
       patternId: diyState.patternId,
       frameId: diyState.frameId,
       bgImageTermId: diyState.bgImageTermId,
+      photoFilter: diyState.photoFilter,
+      photoScale: diyState.photoScale,
+      paperTexture: diyState.paperTexture,
       showPostalMark: diyState.showPostalMark,
       title: diyState.title,
       deg: diyState.deg,
@@ -115,6 +125,7 @@
       renderDiyCanvas();
     }
     renderSelectedInspector();
+    renderLayerList();
   }
 
   function getStickerDef(id) {
@@ -143,8 +154,33 @@
     diyState.items = tpl.items.map(it => ({ ...it, uid: uidCounter++ }));
     diyState.selectedUid = null;
     syncControlInputs();
+    renderPaletteSwatches();
     renderDiyCanvas();
     renderSelectedInspector();
+    renderLayerList();
+  }
+
+  function addCustomSeal(text, style) {
+    const clean = (text || '').trim().slice(0, 4);
+    if (!clean) return;
+    snapshotHistory();
+    const item = {
+      uid: uidCounter++,
+      stickerId: '__custom_seal__',
+      sealText: clean,
+      sealStyle: style || 'baiwen',
+      x: 440,
+      y: 580,
+      scale: 0.92,
+      rot: -8,
+      color: '#B83B2A',
+      opacity: 0.96
+    };
+    diyState.items.push(item);
+    diyState.selectedUid = item.uid;
+    renderDiyCanvas();
+    renderSelectedInspector();
+    renderLayerList();
   }
 
   function addSticker(stickerId) {
@@ -165,6 +201,7 @@
     diyState.selectedUid = item.uid;
     renderDiyCanvas();
     renderSelectedInspector();
+    renderLayerList();
   }
 
   function randomizeDesign() {
@@ -251,24 +288,65 @@
       ctx.restore();
     }
 
+    // 用户上传的本地窗外照片 + 中式艺术滤镜（dataURL 永不污染画布，离线可导出）
+    if (diyState.photoImg && diyState.photoImg.complete) {
+      ctx.save();
+      const filterMap = {
+        song: 'sepia(28%) contrast(95%) saturate(84%) brightness(102%)',
+        qinglv: 'hue-rotate(-14deg) saturate(112%) sepia(14%) contrast(98%)',
+        ink: 'grayscale(92%) contrast(124%) sepia(18%) brightness(102%)',
+        none: 'none'
+      };
+      ctx.filter = filterMap[diyState.photoFilter] || 'none';
+      const boxW = 480, boxH = 680;
+      const iw = diyState.photoImg.naturalWidth || 480;
+      const ih = diyState.photoImg.naturalHeight || 680;
+      const baseScale = Math.max(boxW / iw, boxH / ih) * (diyState.photoScale || 1);
+      const dw = iw * baseScale;
+      const dh = ih * baseScale;
+      ctx.drawImage(diyState.photoImg, 300 - dw / 2, 400 - dh / 2, dw, dh);
+      ctx.filter = 'none';
+      ctx.restore();
+    }
+
     // 艺术程序化底纹
     drawBackgroundPattern(ctx, diyState.patternId, diyState.customInk);
 
     // 画框装饰（底层）
     drawStampFrameDecoration(ctx, diyState.frameId, diyState.customInk);
 
-    // 3. 逐层绘制用户摆放的矢量素材
+    // 3. 逐层绘制用户摆放的矢量素材与自定义篆刻闲章
     diyState.items.forEach(item => {
-      const def = getStickerDef(item.stickerId);
-      if (!def) return;
       ctx.save();
       ctx.translate(item.x, item.y);
       ctx.rotate((item.rot * Math.PI) / 180);
       ctx.scale(item.scale, item.scale);
       ctx.globalAlpha = item.opacity;
-      def.draw(ctx, item.color);
+      if (item.stickerId === '__custom_seal__') {
+        drawCustomSeal(ctx, item);
+      } else {
+        const def = getStickerDef(item.stickerId);
+        if (def) def.draw(ctx, item.color);
+      }
       ctx.restore();
     });
+
+    // 淡淡的宣纸丝绢肌理叠加（统一拼贴质感）
+    if (diyState.paperTexture) {
+      ctx.save();
+      ctx.globalAlpha = 0.06;
+      ctx.strokeStyle = '#6E5A42';
+      ctx.lineWidth = 0.9;
+      for (let i = 0; i < 48; i++) {
+        const rx = 64 + ((i * 97) % 470);
+        const ry = 64 + ((i * 151) % 670);
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.quadraticCurveTo(rx + 18, ry - 4, rx + 34, ry + 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // 上下轻暗角以保证文字可读性（浅色宣纸底除外）
     if (diyState.customInk === '#FFFDF8' || diyState.customInk === '#F4DFB0') {
@@ -288,29 +366,102 @@
     // 4. 绘制邮票文字、太阳黄经面值与铭记
     drawStampTypography(ctx);
 
-    // 5. 若非导出模式且有选中元素，绘制轻量交互选中框
-    if (!forExport && diyState.selectedUid) {
-      const sel = getSelectedItem();
-      if (sel) {
-        const boxR = 54 * sel.scale;
+    // 5. 若非导出模式且有选中元素，绘制轻量交互选中框、角点缩放手柄、顶部旋转手柄与磁吸对齐线
+    if (!forExport) {
+      if (snapGuideX) {
         ctx.save();
-        ctx.translate(sel.x, sel.y);
-        ctx.rotate((sel.rot * Math.PI) / 180);
-        ctx.strokeStyle = '#FFFDF8';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 4]);
-        ctx.strokeRect(-boxR, -boxR, boxR * 2, boxR * 2);
-        ctx.strokeStyle = '#B83B2A';
-        ctx.lineDashOffset = 5;
-        ctx.strokeRect(-boxR, -boxR, boxR * 2, boxR * 2);
-        ctx.setLineDash([]);
-        // 中心定位小圆点
-        ctx.fillStyle = '#B83B2A';
-        ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(184, 59, 42, 0.78)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(300, 60); ctx.lineTo(300, 740); ctx.stroke();
         ctx.restore();
+      }
+      if (snapGuideY) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(184, 59, 42, 0.78)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(60, 400); ctx.lineTo(540, 400); ctx.stroke();
+        ctx.restore();
+      }
+      if (diyState.selectedUid) {
+        const sel = getSelectedItem();
+        if (sel) {
+          const boxR = 54 * sel.scale;
+          ctx.save();
+          ctx.translate(sel.x, sel.y);
+          ctx.rotate((sel.rot * Math.PI) / 180);
+          ctx.strokeStyle = '#FFFDF8';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(-boxR, -boxR, boxR * 2, boxR * 2);
+          ctx.strokeStyle = '#B83B2A';
+          ctx.lineDashOffset = 5;
+          ctx.strokeRect(-boxR, -boxR, boxR * 2, boxR * 2);
+          ctx.setLineDash([]);
+
+          // 顶部旋转手柄（青黛圆点）
+          ctx.strokeStyle = '#28464B';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(0, -boxR); ctx.lineTo(0, -boxR - 26); ctx.stroke();
+          ctx.fillStyle = '#28464B';
+          ctx.beginPath(); ctx.arc(0, -boxR - 26, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFDF8'; ctx.lineWidth = 2; ctx.stroke();
+
+          // 右下角缩放手柄（朱砂圆点）
+          ctx.fillStyle = '#B83B2A';
+          ctx.beginPath(); ctx.arc(boxR, boxR, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFDF8'; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.restore();
+        }
       }
     }
 
+    ctx.restore();
+  }
+
+  function drawCustomSeal(ctx, item) {
+    const col = item.color || '#B83B2A';
+    const isZhu = item.sealStyle === 'zhuwen';
+    const chars = [...(item.sealText || '顺时')];
+
+    ctx.save();
+    if (isZhu) {
+      ctx.fillStyle = 'rgba(255, 253, 248, 0.92)';
+      ctx.beginPath(); ctx.roundRect(-30, -30, 60, 60, 5); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 3.2;
+      ctx.strokeRect(-26, -26, 52, 52);
+      ctx.fillStyle = col;
+    } else {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.roundRect(-30, -30, 60, 60, 5); ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.85)'; ctx.lineWidth = 1.8;
+      ctx.strokeRect(-24, -24, 48, 48);
+      ctx.fillStyle = '#FFFDF8';
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (chars.length === 1) {
+      ctx.font = 'bold 30px "Noto Serif SC", "Songti SC", serif';
+      ctx.fillText(chars[0], 0, 2);
+    } else if (chars.length === 2) {
+      ctx.font = 'bold 21px "Noto Serif SC", "Songti SC", serif';
+      ctx.fillText(chars[0], 11, 2);
+      ctx.fillText(chars[1], -11, 2);
+    } else if (chars.length === 3) {
+      ctx.font = 'bold 17px "Noto Serif SC", "Songti SC", serif';
+      ctx.fillText(chars[0], 11, -10);
+      ctx.fillText(chars[1], 11, 11);
+      ctx.fillText(chars[2], -11, 1);
+    } else {
+      ctx.font = 'bold 17px "Noto Serif SC", "Songti SC", serif';
+      ctx.fillText(chars[0], 11, -10);
+      ctx.fillText(chars[1], 11, 11);
+      ctx.fillText(chars[2], -11, -10);
+      ctx.fillText(chars[3], -11, 11);
+    }
     ctx.restore();
   }
 
@@ -460,7 +611,7 @@
     ctx.restore();
   }
 
-  // ---------- 画布直接点选与拖拽 ----------
+  // ---------- 画布直接点选、拖拽、角点缩放、顶部旋转与磁吸对齐 ----------
   function getCanvasCoords(e) {
     const canvas = document.getElementById('diyStampCanvas');
     const rect = canvas.getBoundingClientRect();
@@ -470,14 +621,44 @@
     };
   }
 
+  function toItemLocal(pt, item) {
+    const dx = pt.x - item.x;
+    const dy = pt.y - item.y;
+    const rad = (-item.rot * Math.PI) / 180;
+    return {
+      lx: dx * Math.cos(rad) - dy * Math.sin(rad),
+      ly: dx * Math.sin(rad) + dy * Math.cos(rad)
+    };
+  }
+
   function bindCanvasDrag() {
     const canvas = document.getElementById('diyStampCanvas');
     if (!canvas) return;
 
     canvas.addEventListener('pointerdown', e => {
       const pt = getCanvasCoords(e);
+      const currentSel = getSelectedItem();
+
+      // 1. 优先命中当前选中元素的旋转手柄 / 缩放手柄
+      if (currentSel) {
+        const boxR = 54 * currentSel.scale;
+        const { lx, ly } = toItemLocal(pt, currentSel);
+        if (Math.hypot(lx, ly - (-boxR - 26)) <= 16) {
+          snapshotHistory();
+          dragMode = 'rotate';
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+        if (Math.hypot(lx - boxR, ly - boxR) <= 16) {
+          snapshotHistory();
+          dragMode = 'scale';
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+
+      // 2. 从顶层倒序命中素材本体
       let hit = null;
-      // 从顶层倒序命中检测
       for (let i = diyState.items.length - 1; i >= 0; i--) {
         const it = diyState.items[i];
         const r = Math.max(36, 52 * it.scale);
@@ -489,29 +670,179 @@
       if (hit) {
         snapshotHistory();
         diyState.selectedUid = hit.uid;
-        dragging = true;
+        dragMode = 'move';
         dragOffsetX = pt.x - hit.x;
         dragOffsetY = pt.y - hit.y;
         canvas.setPointerCapture(e.pointerId);
       } else {
         diyState.selectedUid = null;
+        dragMode = null;
       }
       renderDiyCanvas();
       renderSelectedInspector();
+      renderLayerList();
     });
 
     canvas.addEventListener('pointermove', e => {
-      if (!dragging || !diyState.selectedUid) return;
+      if (!dragMode || !diyState.selectedUid) return;
       const sel = getSelectedItem();
       if (!sel) return;
       const pt = getCanvasCoords(e);
-      sel.x = Math.max(70, Math.min(530, Math.round(pt.x - dragOffsetX)));
-      sel.y = Math.max(70, Math.min(730, Math.round(pt.y - dragOffsetY)));
+
+      if (dragMode === 'move') {
+        let nx = Math.max(70, Math.min(530, Math.round(pt.x - dragOffsetX)));
+        let ny = Math.max(70, Math.min(730, Math.round(pt.y - dragOffsetY)));
+        snapGuideX = Math.abs(nx - 300) < 10;
+        snapGuideY = Math.abs(ny - 400) < 10;
+        if (snapGuideX) nx = 300;
+        if (snapGuideY) ny = 400;
+        sel.x = nx;
+        sel.y = ny;
+      } else if (dragMode === 'scale') {
+        const dist = Math.hypot(pt.x - sel.x, pt.y - sel.y);
+        sel.scale = Number(Math.max(0.35, Math.min(4.2, dist / (54 * 1.414))).toFixed(2));
+      } else if (dragMode === 'rotate') {
+        const deg = Math.round((Math.atan2(pt.y - sel.y, pt.x - sel.x) * 180) / Math.PI + 90);
+        sel.rot = ((deg + 180) % 360 + 360) % 360 - 180;
+      }
       renderDiyCanvas();
     });
 
     canvas.addEventListener('pointerup', () => {
-      dragging = false;
+      if (dragMode) {
+        dragMode = null;
+        snapGuideX = false;
+        snapGuideY = false;
+        renderDiyCanvas();
+        renderSelectedInspector();
+      }
+    });
+  }
+
+  function getItemDisplayName(item) {
+    if (item.stickerId === '__custom_seal__') return `自刻闲章·${item.sealText}`;
+    const def = getStickerDef(item.stickerId);
+    return def ? def.name : '素材';
+  }
+
+  function renderLayerList() {
+    const el = document.getElementById('diyLayerList');
+    if (!el) return;
+    if (!diyState.items.length) {
+      el.innerHTML = `<span style="color: var(--ink-muted);">图层（0）：点击左侧素材或自刻闲章即可添加</span>`;
+      return;
+    }
+    const pills = [...diyState.items].reverse().map(it => `
+      <span class="diy-layer-pill ${it.uid === diyState.selectedUid ? 'active' : ''}" data-layer-sel="${it.uid}">
+        ${getItemDisplayName(it)}
+        <span class="diy-layer-del" data-layer-del="${it.uid}" title="删除此图层">×</span>
+      </span>
+    `).join('');
+    el.innerHTML = `<span style="color: var(--ink-muted); font-weight: 600;">图层 (${diyState.items.length})：</span>` + pills;
+
+    el.querySelectorAll('[data-layer-sel]').forEach(pill => {
+      pill.addEventListener('click', e => {
+        if (e.target.dataset.layerDel) return;
+        diyState.selectedUid = Number(pill.dataset.layerSel);
+        renderDiyCanvas();
+        renderSelectedInspector();
+        renderLayerList();
+      });
+    });
+    el.querySelectorAll('[data-layer-del]').forEach(del => {
+      del.addEventListener('click', e => {
+        e.stopPropagation();
+        snapshotHistory();
+        const uid = Number(del.dataset.layerDel);
+        diyState.items = diyState.items.filter(it => it.uid !== uid);
+        if (diyState.selectedUid === uid) diyState.selectedUid = null;
+        renderDiyCanvas();
+        renderSelectedInspector();
+        renderLayerList();
+      });
+    });
+  }
+
+  // 一键导出实体打样与 25mm NFC 定位双面打印卡 (1400x960 PNG)
+  function exportPrintNfcCard() {
+    const { url } = exportCleanStamp();
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = 1400; cv.height = 960;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#F7F3EA';
+      ctx.fillRect(0, 0, 1400, 960);
+
+      // 顶部工艺说明标题
+      ctx.fillStyle = '#1F2421';
+      ctx.font = 'bold 26px "Noto Serif SC", "Microsoft YaHei", serif';
+      ctx.fillText(`《方寸时令》实体打样与 NFC 贴片定位打印卡 · ${diyState.title || '自创邮票'}`, 60, 62);
+      ctx.fillStyle = '#6A726C';
+      ctx.font = '15px sans-serif';
+      ctx.fillText('建议 300g 微纹棉纸 / 宣纸艺术纸彩色打印 · 成品尺寸 42mm × 56mm · 背面居中贴装 25mm NTAG215 圆形 NFC 贴片', 60, 92);
+
+      // 左侧：邮票正面 + 裁切十字线
+      const lx = 110, ly = 145, sw = 510, sh = 680;
+      ctx.drawImage(img, lx, ly, sw, sh);
+      drawCropMarks(ctx, lx, ly, sw, sh);
+      ctx.fillStyle = '#28464B'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('【正面】票面印刷区（42mm × 56mm 比例）', lx + sw / 2, ly + sh + 42);
+
+      // 中央对折虚线
+      ctx.strokeStyle = '#B8AFA0'; ctx.lineWidth = 1.6; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(700, 125); ctx.lineTo(700, 885); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 右侧：邮票背面 + 25mm NFC 贴片定位圆
+      const rx = 780, ry = 145;
+      ctx.fillStyle = '#FFFDF8';
+      ctx.fillRect(rx, ry, sw, sh);
+      ctx.strokeStyle = '#C7B9A0'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+      ctx.strokeRect(rx + 14, ry + 14, sw - 28, sh - 28);
+      ctx.setLineDash([]);
+      drawCropMarks(ctx, rx, ry, sw, sh);
+
+      // 25mm NFC 圆形定位区（占 42mm 宽度的 25/42 ≈ 59.5%）
+      const nfcR = Math.round((sw * (25 / 42)) / 2);
+      const nfcCx = rx + sw / 2, nfcCy = ry + sh / 2 - 20;
+      ctx.strokeStyle = '#B83B2A'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.arc(nfcCx, nfcCy, nfcR, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(184, 59, 42, 0.06)';
+      ctx.beginPath(); ctx.arc(nfcCx, nfcCy, nfcR, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#B83B2A'; ctx.font = 'bold 22px serif';
+      ctx.fillText('NTAG215 NFC 芯片粘贴位', nfcCx, nfcCy - 10);
+      ctx.font = '15px sans-serif';
+      ctx.fillText('直径 25mm 圆形贴片居中对齐', nfcCx, nfcCy + 20);
+
+      ctx.fillStyle = '#4A524D'; ctx.font = '14px monospace';
+      ctx.fillText('写入 URL：https://minnerlee.github.io/fangcun-shiling/', nfcCx, ry + sh - 78);
+      ctx.fillStyle = '#7B827C'; ctx.font = '13px sans-serif';
+      ctx.fillText(`编号：${diyState.code || 'DIY'}  |  ${diyState.subtitle || '方寸时令共创作品'}`, nfcCx, ry + sh - 46);
+
+      ctx.fillStyle = '#28464B'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('【背面】NFC 定位与典籍注脚区', rx + sw / 2, ry + sh + 42);
+
+      const a = document.createElement('a');
+      a.download = `方寸工坊_实体打印NFC定位卡_${diyState.title || '时令'}.png`;
+      a.href = cv.toDataURL('image/png');
+      a.click();
+      if (window.FCSL_APP) window.FCSL_APP.toast('实体打印与 NFC 定位卡（双面）已导出');
+    };
+    img.src = url;
+  }
+
+  function drawCropMarks(ctx, x, y, w, h) {
+    ctx.strokeStyle = '#2B302D'; ctx.lineWidth = 1.4;
+    const len = 18, off = 8;
+    // 左上、右上、左下、右下裁切准星
+    [[x, y, -1, -1], [x + w, y, 1, -1], [x, y + h, -1, 1], [x + w, y + h, 1, 1]].forEach(([px, py, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(px + dx * off, py); ctx.lineTo(px + dx * (off + len), py);
+      ctx.moveTo(px, py + dy * off); ctx.lineTo(px, py + dy * (off + len));
+      ctx.stroke();
     });
   }
 
@@ -596,12 +927,11 @@
       </div>`;
       return;
     }
-    const def = getStickerDef(sel.stickerId);
     box.innerHTML = `
       <div class="diy-inspector-row">
-        <strong style="font-family: var(--font-serif); color: var(--jade);">已选：${def ? def.name : '素材'}</strong>
+        <strong style="font-family: var(--font-serif); color: var(--jade);">已选：${getItemDisplayName(sel)}</strong>
         <label class="diy-mini-ctrl">配色 <input type="color" id="insColor" value="${sel.color}" /></label>
-        <label class="diy-mini-ctrl">缩放 <input type="range" id="insScale" min="0.4" max="4.2" step="0.05" value="${sel.scale}" /></label>
+        <label class="diy-mini-ctrl">缩放 <input type="range" id="insScale" min="0.35" max="4.2" step="0.05" value="${sel.scale}" /></label>
         <label class="diy-mini-ctrl">旋转 <input type="range" id="insRot" min="-180" max="180" step="1" value="${sel.rot}" /></label>
         <label class="diy-mini-ctrl">透明 <input type="range" id="insAlpha" min="0.15" max="1" step="0.05" value="${sel.opacity}" /></label>
       </div>
@@ -613,23 +943,27 @@
       </div>
     `;
 
-    document.getElementById('insColor').addEventListener('input', e => { sel.color = e.target.value; renderDiyCanvas(); });
-    document.getElementById('insScale').addEventListener('input', e => { sel.scale = Number(e.target.value); renderDiyCanvas(); });
-    document.getElementById('insRot').addEventListener('input', e => { sel.rot = Number(e.target.value); renderDiyCanvas(); });
-    document.getElementById('insAlpha').addEventListener('input', e => { sel.opacity = Number(e.target.value); renderDiyCanvas(); });
+    document.getElementById('insColor').addEventListener('input', e => { snapshotForControl('insColor'); sel.color = e.target.value; renderDiyCanvas(); });
+    document.getElementById('insScale').addEventListener('input', e => { snapshotForControl('insScale'); sel.scale = Number(e.target.value); renderDiyCanvas(); });
+    document.getElementById('insRot').addEventListener('input', e => { snapshotForControl('insRot'); sel.rot = Number(e.target.value); renderDiyCanvas(); });
+    document.getElementById('insAlpha').addEventListener('input', e => { snapshotForControl('insAlpha'); sel.opacity = Number(e.target.value); renderDiyCanvas(); });
 
     document.getElementById('insLayerUp').addEventListener('click', () => {
       const idx = diyState.items.indexOf(sel);
       if (idx < diyState.items.length - 1) {
+        snapshotHistory();
         [diyState.items[idx], diyState.items[idx + 1]] = [diyState.items[idx + 1], diyState.items[idx]];
         renderDiyCanvas();
+        renderLayerList();
       }
     });
     document.getElementById('insLayerDown').addEventListener('click', () => {
       const idx = diyState.items.indexOf(sel);
       if (idx > 0) {
+        snapshotHistory();
         [diyState.items[idx], diyState.items[idx - 1]] = [diyState.items[idx - 1], diyState.items[idx]];
         renderDiyCanvas();
+        renderLayerList();
       }
     });
     document.getElementById('insDuplicate').addEventListener('click', () => {
@@ -639,6 +973,7 @@
       diyState.selectedUid = copy.uid;
       renderDiyCanvas();
       renderSelectedInspector();
+      renderLayerList();
     });
     document.getElementById('insDelete').addEventListener('click', () => {
       snapshotHistory();
@@ -646,6 +981,7 @@
       diyState.selectedUid = null;
       renderDiyCanvas();
       renderSelectedInspector();
+      renderLayerList();
     });
   }
 
@@ -694,6 +1030,10 @@
     setVal('diyCodeInput', diyState.code);
     const chk = document.getElementById('diyShowMarkChk');
     if (chk) chk.checked = diyState.showPostalMark;
+    const pChk = document.getElementById('diyPaperTextureChk');
+    if (pChk) pChk.checked = diyState.paperTexture;
+    setVal('diyPhotoFilter', diyState.photoFilter);
+    setVal('diyPhotoScale', diyState.photoScale);
   }
 
   function exportCleanStamp() {
@@ -778,11 +1118,67 @@
     document.getElementById('diySubInput').addEventListener('input', e => { snapshotForControl('subtitle'); diyState.subtitle = e.target.value; renderDiyCanvas(); });
     document.getElementById('diyCodeInput').addEventListener('input', e => { snapshotForControl('code'); diyState.code = e.target.value; renderDiyCanvas(); });
     document.getElementById('diyShowMarkChk').addEventListener('change', e => { snapshotHistory(); diyState.showPostalMark = e.target.checked; renderDiyCanvas(); });
+    document.getElementById('diyPaperTextureChk').addEventListener('change', e => { snapshotHistory(); diyState.paperTexture = e.target.checked; renderDiyCanvas(); });
+
+    // 自定义刻字金石闲章
+    document.getElementById('diyAddCustomSealBtn').addEventListener('click', () => {
+      const txt = document.getElementById('diyCustomSealText').value.trim();
+      const sty = document.getElementById('diyCustomSealStyle').value;
+      if (!txt) {
+        if (window.FCSL_APP) window.FCSL_APP.toast('请输入 1–4 个汉字用于刻章');
+        return;
+      }
+      addCustomSeal(txt, sty);
+      if (window.FCSL_APP) window.FCSL_APP.toast(`已盖入自刻闲章「${txt}」`);
+    });
+
+    // 上传本地窗外照片 + 中式滤镜融合
+    document.getElementById('diyPhotoUpload').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          snapshotHistory();
+          diyState.photoDataUrl = ev.target.result;
+          diyState.photoImg = img;
+          diyState.bgImageTermId = '';
+          diyState.bgImageObj = null;
+          syncControlInputs();
+          renderDiyCanvas();
+          if (window.FCSL_APP) window.FCSL_APP.toast('已载入本地照片，可切换中式艺术滤镜');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('diyClearPhotoBtn').addEventListener('click', () => {
+      diyState.photoDataUrl = '';
+      diyState.photoImg = null;
+      const inp = document.getElementById('diyPhotoUpload');
+      if (inp) inp.value = '';
+      renderDiyCanvas();
+    });
+
+    document.getElementById('diyPhotoFilter').addEventListener('change', e => {
+      snapshotHistory();
+      diyState.photoFilter = e.target.value;
+      renderDiyCanvas();
+    });
+
+    document.getElementById('diyPhotoScale').addEventListener('input', e => {
+      snapshotForControl('photoScale');
+      diyState.photoScale = Number(e.target.value);
+      renderDiyCanvas();
+    });
 
     // 工具栏按钮
     document.getElementById('diyUndoBtn').addEventListener('click', undo);
     document.getElementById('diyRandomBtn').addEventListener('click', () => {
       randomizeDesign();
+      renderLayerList();
       if (window.FCSL_APP) window.FCSL_APP.toast('已随机生成一枚节气灵感邮票，可继续拖拽微调');
     });
     document.getElementById('diyClearBtn').addEventListener('click', () => {
@@ -791,6 +1187,29 @@
       diyState.selectedUid = null;
       renderDiyCanvas();
       renderSelectedInspector();
+      renderLayerList();
+    });
+
+    document.getElementById('diyPrintCardBtn').addEventListener('click', exportPrintNfcCard);
+
+    // 快捷键：Ctrl+Z 撤销、Delete/Backspace 删除选中素材
+    document.addEventListener('keydown', e => {
+      const diySec = document.getElementById('view-diy');
+      if (!diySec || !diySec.classList.contains('active')) return;
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && diyState.selectedUid) {
+        e.preventDefault();
+        snapshotHistory();
+        diyState.items = diyState.items.filter(it => it.uid !== diyState.selectedUid);
+        diyState.selectedUid = null;
+        renderDiyCanvas();
+        renderSelectedInspector();
+        renderLayerList();
+      }
     });
 
     document.getElementById('diyExportBtn').addEventListener('click', () => {

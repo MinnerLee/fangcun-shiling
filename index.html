@@ -187,7 +187,7 @@
         <div>
           <div class="section-kicker">UGC STAMP CO-CREATION STUDIO · 用户共创工坊</div>
           <h1 class="section-title">方寸工坊 · 邮票自由设计台</h1>
-          <p class="section-desc">内置 6 大类共 60 枚中式节气与邮政矢量素材、12 套中国传统色票基、8 种程序化底纹与 6 种邮票画框；支持直接拖拽排版、改色旋转、导出透明齿孔 PNG，并一键贴入「节气慢递」寄出。</p>
+          <p class="section-desc">内置 68 枚中式节气与典故器物素材、自定义刻字金石闲章、本地照片中式滤镜融合、画布角点直觉缩放旋转与实体 NFC 打印卡导出，一键贴入「节气慢递」或 `.eml` 邮件寄出。</p>
         </div>
         <div class="filter-bar">
           <span style="font-size: 0.78rem; color: var(--ink-muted);">灵感模板：</span>
@@ -199,23 +199,55 @@
         <!-- 左侧：足量素材库与样式配置 -->
         <div class="panel-card">
           <div class="diy-tabs-bar">
-            <button class="chip active" data-diy-tab="assets">① 60 枚矢量素材库</button>
-            <button class="chip" data-diy-tab="base">② 票基·底纹·画框</button>
+            <button class="chip active" data-diy-tab="assets">① 68 枚素材与自刻闲章</button>
+            <button class="chip" data-diy-tab="base">② 照片滤镜·票基·画框</button>
             <button class="chip" data-diy-tab="text">③ 邮票文字与铭记</button>
           </div>
 
-          <!-- Pane 1: 60 枚素材库 -->
+          <!-- Pane 1: 68 枚素材库 + 自定义篆刻闲章 -->
           <div class="diy-panel-pane" id="diyPane-assets" style="display: block;">
+            <div class="diy-custom-seal-bar">
+              <span style="font-size: 0.78rem; font-weight: 600; color: var(--cinnabar);">自刻闲章：</span>
+              <input class="form-input" id="diyCustomSealText" value="长春雪" maxlength="4" placeholder="输入2-4字" style="width: 96px; padding: 0.3rem 0.5rem; font-size: 0.82rem;" />
+              <select class="form-select" id="diyCustomSealStyle" style="width: auto; padding: 0.3rem 0.5rem; font-size: 0.8rem;">
+                <option value="baiwen">白文红底（阴刻）</option>
+                <option value="zhuwen">朱文白底（阳刻）</option>
+              </select>
+              <button class="btn btn-primary" id="diyAddCustomSealBtn" style="padding: 0.32rem 0.7rem; font-size: 0.78rem;">盖入闲章</button>
+            </div>
             <div class="filter-bar" id="diyCatTabs"></div>
             <div class="diy-sticker-grid" id="diyStickerGrid"></div>
             <div style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.65rem;">
-              提示：点击任意素材即可叠加到右侧邮票画布，支持无限组合、自由改色与缩放旋转。
+              提示：点击素材叠加到画布；选中后可<strong>直接拖右下角圆点缩放、拖顶部绿点旋转</strong>，支持 <code>Ctrl+Z</code> 撤销、<code>Delete</code> 删除。
             </div>
           </div>
 
-          <!-- Pane 2: 票基、底纹、画框 -->
+          <!-- Pane 2: 照片上传滤镜、票基、底纹、画框 -->
           <div class="diy-panel-pane" id="diyPane-base" style="display: none;">
-            <div class="form-label">12 套中国传统色票基预设</div>
+            <div class="diy-photo-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                <strong style="font-size: 0.82rem; color: var(--jade);">上传我的窗外照片做票芯（离线可用）</strong>
+                <button class="btn" id="diyClearPhotoBtn" style="padding: 0.2rem 0.5rem; font-size: 0.74rem;">清除照片</button>
+              </div>
+              <input type="file" id="diyPhotoUpload" accept="image/*" style="font-size: 0.8rem; width: 100%; margin-bottom: 0.5rem;" />
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label" for="diyPhotoFilter" style="font-size: 0.76rem;">中式艺术滤镜</label>
+                  <select class="form-select" id="diyPhotoFilter" style="padding: 0.35rem 0.55rem; font-size: 0.82rem;">
+                    <option value="song">宋画暖绢（推荐）</option>
+                    <option value="qinglv">青绿淡彩</option>
+                    <option value="ink">雕版墨韵</option>
+                    <option value="none">原图直出</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="diyPhotoScale" style="font-size: 0.76rem;">照片缩放裁切</label>
+                  <input type="range" id="diyPhotoScale" min="1" max="2.2" step="0.05" value="1" style="width: 100%; accent-color: var(--jade); margin-top: 0.35rem;" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-label" style="margin-top: 0.8rem;">12 套中国传统色票基预设</div>
             <div class="diy-palette-grid" id="diyPaletteGrid"></div>
 
             <div class="form-row-2">
@@ -241,9 +273,13 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="diyBgTermSelect">或导入官方 24 枚节气插画进行二次创作</label>
+              <label class="form-label" for="diyBgTermSelect">或导入官方 24 枚宋画节气插画进行二次创作</label>
               <select class="form-select" id="diyBgTermSelect"></select>
             </div>
+
+            <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: var(--ink-soft); cursor: pointer;">
+              <input type="checkbox" id="diyPaperTextureChk" checked /> 叠加宣纸丝绢肌理（让拼贴元素更融为一体）
+            </label>
           </div>
 
           <!-- Pane 3: 邮票文字与铭记 -->
@@ -299,9 +335,13 @@
           <!-- 选中素材属性编辑条 -->
           <div class="diy-inspector" id="diySelectedInspector"></div>
 
-          <div style="display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; width: 100%;">
-            <button class="btn btn-dark" id="diySaveBtn">保存至我的作品集</button>
-            <button class="btn" id="diyExportBtn">导出高清 PNG（透明齿孔）</button>
+          <!-- 轻量图层管理条 -->
+          <div class="diy-layer-bar" id="diyLayerList"></div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; width: 100%;">
+            <button class="btn btn-dark" id="diySaveBtn">保存至作品集</button>
+            <button class="btn" id="diyExportBtn">导出高清 PNG</button>
+            <button class="btn" id="diyPrintCardBtn" title="生成含裁切十字线与背面25mm NFC芯片定位圆的双面实体打样卡">实体打印/NFC定位卡</button>
             <button class="btn btn-primary" id="diySendToMailBtn">贴入「节气慢递」寄出 →</button>
           </div>
         </div>

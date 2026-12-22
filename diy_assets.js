@@ -37,7 +37,8 @@ window.DIY_FRAMES = [
 ];
 
 window.DIY_CATEGORIES = [
-  { id: 'all', name: '全部素材 (60)' },
+  { id: 'all', name: '全部素材 (68)' },
+  { id: 'heritage', name: '★ 典故器物 (8)' },
   { id: 'flora', name: '花木植栽 (12)' },
   { id: 'fauna', name: '飞禽灵物 (10)' },
   { id: 'astro', name: '天文历法 (10)' },
@@ -46,8 +47,116 @@ window.DIY_CATEGORIES = [
   { id: 'seal', name: '吉语闲章 (8)' }
 ];
 
-// 60 枚矢量素材清单，每枚提供矢量绘制函数 draw(ctx, color)（默认坐标系以 (0,0) 为中心，标准半径 ~60）
+// 68 枚矢量素材清单（含 8 枚高文化底蕴典故器物），每枚提供矢量绘制函数 draw(ctx, color)
 window.DIY_STICKERS = [
+  // ================= 0. 典故器物 (8) =================
+  {
+    id: 'fu_hexagram', cat: 'heritage', name: '周易·复卦', defaultColor: '#E8C56E',
+    draw(ctx, col) {
+      ctx.fillStyle = col;
+      // 上五阴爻（断）、最底一阳爻（连）：一阳来复
+      for (let i = 0; i < 6; i++) {
+        const y = -44 + i * 16;
+        if (i === 5) {
+          ctx.fillRect(-38, y, 76, 8);
+        } else {
+          ctx.fillRect(-38, y, 32, 8);
+          ctx.fillRect(6, y, 32, 8);
+        }
+      }
+    }
+  },
+  {
+    id: 'thunder_drum', cat: 'heritage', name: '汉画·雷公鼓', defaultColor: '#D6B36A',
+    draw(ctx, col) {
+      ctx.strokeStyle = col; ctx.fillStyle = col;
+      ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * 45 * Math.PI) / 180;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); ctx.lineTo(Math.cos(a) * 32, Math.sin(a) * 32); ctx.stroke();
+      }
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(-28, 36, 12, Math.PI, 0); ctx.arc(-10, 36, 15, Math.PI, 0); ctx.arc(10, 36, 12, Math.PI, 0); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  },
+  {
+    id: 'dengfeng_tower', cat: 'heritage', name: '登封观星台', defaultColor: '#D8CFC0',
+    draw(ctx, col) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(-36, 36); ctx.lineTo(-22, -36); ctx.lineTo(22, -36); ctx.lineTo(36, 36); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2A333B'; ctx.fillRect(-5, -24, 10, 60);
+      ctx.fillStyle = col; ctx.fillRect(-26, -44, 52, 9);
+      ctx.strokeStyle = '#C83E31'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, 36); ctx.lineTo(0, 56); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,253,248,0.6)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-48, 36); ctx.lineTo(48, 36); ctx.stroke();
+    }
+  },
+  {
+    id: 'waterwheel', cat: 'heritage', name: '天工·龙骨水车', defaultColor: '#C89B5B',
+    draw(ctx, col) {
+      ctx.strokeStyle = col; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * 45 * Math.PI) / 180;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 48, Math.sin(a) * 48); ctx.stroke();
+      }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#9BC8D4'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-46, 46); ctx.quadraticCurveTo(0, 36, 46, 46); ctx.stroke();
+    }
+  },
+  {
+    id: 'ru_vase', cat: 'heritage', name: '宋代·汝窑青瓷', defaultColor: '#9AC2BE',
+    draw(ctx, col) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(-14, -44); ctx.lineTo(14, -44); ctx.quadraticCurveTo(10, -18, 28, 4);
+      ctx.quadraticCurveTo(32, 34, 14, 46); ctx.lineTo(-14, 46); ctx.quadraticCurveTo(-32, 34, -28, 4);
+      ctx.quadraticCurveTo(-10, -18, -14, -44); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,253,248,0.5)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(4, 14); ctx.lineTo(-4, 30); ctx.moveTo(4, 14); ctx.lineTo(18, 8); ctx.stroke();
+    }
+  },
+  {
+    id: 'lattice_window', cat: 'heritage', name: '中式花格木窗', defaultColor: '#7A5438',
+    draw(ctx, col) {
+      ctx.strokeStyle = col; ctx.lineWidth = 3.5;
+      ctx.strokeRect(-38, -48, 76, 96);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-28, -38, 56, 76);
+      ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(0, 38); ctx.moveTo(-28, 0); ctx.lineTo(28, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
+    }
+  },
+  {
+    id: 'winnow_basket', cat: 'heritage', name: '农具·竹编簸箕', defaultColor: '#D4B072',
+    draw(ctx, col) {
+      ctx.fillStyle = col; ctx.strokeStyle = '#6E5028'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(-42, 16); ctx.quadraticCurveTo(0, 42, 42, 16); ctx.lineTo(30, -24); ctx.quadraticCurveTo(0, -14, -30, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(110,80,40,0.45)'; ctx.lineWidth = 1.2;
+      for (let x = -22; x <= 22; x += 11) { ctx.beginPath(); ctx.moveTo(x, -16); ctx.lineTo(x * 1.2, 24); ctx.stroke(); }
+    }
+  },
+  {
+    id: 'bronze_warmer', cat: 'heritage', name: '明清·铜手炉', defaultColor: '#B89452',
+    draw(ctx, col) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(0, 14, 34, 22, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(0, -2, 28, Math.PI, 0); ctx.stroke();
+      ctx.strokeStyle = '#3B2C18'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(0, 2, 24, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#F2C65A'; ctx.beginPath(); ctx.arc(-6, 2, 2.5, 0, Math.PI * 2); ctx.arc(6, 2, 2.5, 0, Math.PI * 2); ctx.arc(0, 2, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+
   // ================= 1. 花木植栽 (12) =================
   {
     id: 'peach_branch', cat: 'flora', name: '桃花斜枝', defaultColor: '#F6B8C0',
@@ -683,17 +792,29 @@ window.DIY_STICKERS = [
   })))
 ];
 
-// 5 套一键灵感预设模板，方便用户秒上手二次创作
+// 6 套一键灵感预设模板（首推「长春惊蛰·桃枝落雪」两地物候混搭情境）
 window.DIY_TEMPLATES = [
   {
-    name: '惊蛰春雷',
+    name: '★ 长春惊蛰·桃枝落雪',
     palette: 'qingdai', pattern: 'ecliptic', frame: 'classic',
-    title: '惊蛰', deg: '345°', subtitle: '一雷惊蛰始 · 桃始华', code: 'DIY-03',
+    title: '惊蛰', deg: '345°', subtitle: '你那边的桃花开了吗？', code: '长春→南方',
     items: [
-      { stickerId: 'thunder_waves', x: 300, y: 390, scale: 2.3, rot: 0, color: '#E5B95C', opacity: 0.78 },
-      { stickerId: 'peach_branch', x: 295, y: 410, scale: 2.8, rot: -6, color: '#F6B8C0', opacity: 1 },
-      { stickerId: 'butterfly', x: 185, y: 270, scale: 0.8, rot: -18, color: '#F7D29C', opacity: 0.9 },
-      { stickerId: 'seal_chunqi', x: 445, y: 585, scale: 0.9, rot: -10, color: '#B83B2A', opacity: 0.95 }
+      { stickerId: 'thunder_drum', x: 205, y: 270, scale: 1.55, rot: 0, color: '#D8B66E', opacity: 0.9 },
+      { stickerId: 'peach_branch', x: 300, y: 445, scale: 2.65, rot: -6, color: '#F6B8C0', opacity: 1 },
+      { stickerId: 'snowflake', x: 405, y: 310, scale: 0.92, rot: 15, color: '#FFFFFF', opacity: 0.92 },
+      { stickerId: 'snowflake', x: 165, y: 505, scale: 0.58, rot: 30, color: '#FFFFFF', opacity: 0.75 },
+      { stickerId: '__custom_seal__', sealText: '长春雪', sealStyle: 'baiwen', x: 448, y: 585, scale: 0.9, rot: -8, color: '#B83B2A', opacity: 0.95 }
+    ]
+  },
+  {
+    name: '异地冬至·复卦消寒',
+    palette: 'xuandian', pattern: 'snow', frame: 'ecliptic',
+    title: '冬至', deg: '270°', subtitle: '一阳来复 · 九九消寒待春归', code: 'DIY-22',
+    items: [
+      { stickerId: 'fu_hexagram', x: 300, y: 265, scale: 1.3, rot: 0, color: '#E8C56E', opacity: 0.95 },
+      { stickerId: 'plum_blossom', x: 295, y: 450, scale: 2.4, rot: 4, color: '#D14536', opacity: 0.98 },
+      { stickerId: 'lantern', x: 175, y: 345, scale: 0.72, rot: 0, color: '#D44234', opacity: 0.92 },
+      { stickerId: '__custom_seal__', sealText: '岁安', sealStyle: 'zhuwen', x: 445, y: 588, scale: 0.88, rot: -10, color: '#B83B2A', opacity: 0.95 }
     ]
   },
   {

@@ -1310,3 +1310,65 @@ html, body {
   display: block;
 }
 
+.diy-custom-seal-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  background: rgba(184, 59, 42, 0.05);
+  border: 1px solid rgba(184, 59, 42, 0.2);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  margin-bottom: 0.75rem;
+}
+
+.diy-photo-box {
+  background: rgba(40, 70, 75, 0.06);
+  border: 1px dashed rgba(40, 70, 75, 0.35);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+}
+
+.diy-layer-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.7rem;
+  background: #FAF6EE;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.76rem;
+}
+
+.diy-layer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #FFFDF9;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 0.74rem;
+  transition: all 0.16s;
+}
+
+.diy-layer-pill.active {
+  background: var(--jade);
+  color: #FFFDF8;
+  border-color: var(--jade);
+}
+
+.diy-layer-del {
+  font-weight: 700;
+  opacity: 0.7;
+  margin-left: 2px;
+}
+
+.diy-layer-del:hover {
+  opacity: 1;
+}
+
