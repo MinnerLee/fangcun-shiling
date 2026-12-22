@@ -85,13 +85,13 @@
       <div class="panel-card infoviz-card">
         <div class="infoviz-header">
           <div>
-            <div class="section-kicker" style="margin-bottom: 0.1rem;">DATA VISUALIZATION · 历法气候图谱</div>
-            <h2 style="font-family: var(--font-serif); font-size: 1.2rem;">二十四节气太阳黄经 × 南北气温与降水交互图谱</h2>
+            <div class="section-kicker" style="margin-bottom: 0.1rem;">DATA VISUALIZATION · 历法气候教学示意</div>
+            <h2 style="font-family: var(--font-serif); font-size: 1.2rem;">二十四节气太阳黄经 × 南北气候教学示意曲线（非观测/预报）</h2>
           </div>
           <div class="viz-legend">
-            <span class="legend-item"><i class="legend-swatch" style="background: #B83B2A;"></i>南方均温 (°C)</span>
-            <span class="legend-item"><i class="legend-swatch" style="background: #28464B;"></i>北方均温 (°C)</span>
-            <span class="legend-item"><i class="legend-swatch" style="background: rgba(91, 130, 145, 0.35); height: 10px;"></i>相对降水量 (mm)</span>
+            <span class="legend-item"><i class="legend-swatch" style="background: #B83B2A;"></i>南方示意均温 (°C)</span>
+            <span class="legend-item"><i class="legend-swatch" style="background: #28464B;"></i>北方示意均温 (°C)</span>
+            <span class="legend-item"><i class="legend-swatch" style="background: rgba(91, 130, 145, 0.35); height: 10px;"></i>相对降水指数（示意）</span>
           </div>
         </div>
         <canvas id="climateVizCanvas"></canvas>
@@ -402,13 +402,13 @@
       </div>
     </section>
 
-    <!-- ==================== 视图三：实时气象邮戳台 ==================== -->
+    <!-- ==================== 视图三：气象主题邮戳台 ==================== -->
     <section class="view-section" id="view-postmark">
       <div class="section-header">
         <div>
           <div class="section-kicker">GENERATIVE METEOROLOGICAL POSTMARK · 算法时空印记</div>
-          <h1 class="section-title">实时气象“时空邮戳”铸造台</h1>
-          <p class="section-desc">接入地理坐标、实时天气与节气刻度，通过生成艺术算法铸造全网唯一的数字邮戳（晴日日晷纹、雨日水波纹、风日斜流纹、雪日六棱结晶纹）。</p>
+          <h1 class="section-title">气象主题“时空邮戳”铸造台（演示参数 / 手动设定）</h1>
+          <p class="section-desc">手动选择城市坐标、天气主题、气温与节气刻度，通过参数化算法实时铸造专属数字邮戳（晴日日晷纹、雨日水波纹、风日斜流纹、雪日六棱结晶纹、雾日远山叠弧纹）。</p>
         </div>
       </div>
 
@@ -431,7 +431,7 @@
               <select class="form-select" id="pmTermSelect"></select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="pmWeather">实时天气算法纹样</label>
+              <label class="form-label" for="pmWeather">天气主题算法纹样（手动设定）</label>
               <select class="form-select" id="pmWeather">
                 <option value="sunny">晴 · 日晷放射纹</option>
                 <option value="rain">雨 · 同心水波涟漪纹</option>
@@ -444,7 +444,7 @@
 
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label" for="pmTemp">实时气温：<span id="pmTempVal">2</span>°C</label>
+              <label class="form-label" for="pmTemp">设定气温（演示参数）：<span id="pmTempVal">2</span>°C</label>
               <input type="range" id="pmTemp" min="-20" max="40" value="2" style="width: 100%; accent-color: var(--cinnabar); margin-top: 0.4rem;" />
             </div>
             <div class="form-group">
@@ -500,7 +500,7 @@
         <div>
           <div class="section-kicker">SOLAR-TERM SLOW MAIL · 重建等待美学</div>
           <h1 class="section-title">节气慢递 · 封存此刻寄往下一时令</h1>
-          <p class="section-desc">挑选一枚节气邮票，盖上你铸造的实时气象邮戳，写下此刻心境并约定在下一个节气交节时刻开启，同步点亮你的二十四节气集邮册。</p>
+          <p class="section-desc">挑选一枚节气或自创邮票，盖上你铸造的气象主题邮戳，写下此刻心境并约定目标节气，可保存至本机浏览器信箱，或导出标准 <code>.eml</code> 邮件草稿。</p>
         </div>
       </div>
 
@@ -545,13 +545,13 @@
           </div>
 
           <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-            <button class="btn btn-primary" id="exportEmlBtn">导出 .eml 真邮件（内嵌邮票直发）</button>
-            <button class="btn btn-dark" id="sendSlowMailBtn">封存至本地信箱</button>
+            <button class="btn btn-primary" id="exportEmlBtn">导出 .eml 邮件草稿（内嵌邮票与邮戳）</button>
+            <button class="btn btn-dark" id="sendSlowMailBtn">封存至本机信箱</button>
             <button class="btn" id="jumpToPostmarkFromMailBtn">修改邮戳</button>
             <button class="btn" id="jumpToDiyFromMailBtn">自创邮票</button>
           </div>
           <div style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.55rem;">
-            说明：导出的 <code>.eml</code> 为标准 MIME 电子邮件草稿（内嵌节气/自创邮票与实时气象邮戳 PNG，无需图床），用 Outlook / Foxmail / 网易邮箱大师 / Apple Mail 双击即可直接点击发送。
+            说明：导出的 <code>.eml</code> 为标准 MIME 电子邮件草稿（内嵌邮票与邮戳 PNG，不依赖外部图床），可在支持 <code>.eml</code> 导入的桌面邮件客户端中打开查看或编辑发送；“封存至本机信箱”为当前浏览器本地明文记录，不会自动向远端投递。
           </div>
           <div id="mailCustomStampNotice" style="display: none; margin-top: 0.7rem; font-size: 0.8rem; color: var(--jade); background: rgba(40,70,75,0.08); padding: 0.45rem 0.75rem; border-radius: 8px; justify-content: space-between; align-items: center;">
             <span id="mailCustomStampText">当前贴附：自创邮票</span>
@@ -579,7 +579,7 @@
 
             <div class="postcard-right">
               <div class="postcard-stamp-corner">
-                <img id="pcPostmarkImg" class="postcard-postmark-overlay" alt="实时气象邮戳" />
+                <img id="pcPostmarkImg" class="postcard-postmark-overlay" alt="气象主题邮戳" />
                 <div class="postcard-mini-stamp" id="pcMiniStampBox">
                   <img id="pcCustomStampImg" alt="自创邮票" style="display: none; width: 100%; height: 100%; object-fit: contain;" />
                   <div class="postcard-mini-stamp-inner" id="pcStampInner">
@@ -606,7 +606,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
           <div>
             <div class="section-kicker" style="margin-bottom: 0.1rem;">SLOW MAIL ARCHIVE</div>
-            <h2 style="font-family: var(--font-serif); font-size: 1.2rem;">我的时空慢递信箱（本地持久化存储）</h2>
+            <h2 style="font-family: var(--font-serif); font-size: 1.2rem;">我的约定节气本地信箱（浏览器本机明文保存）</h2>
           </div>
           <span style="font-size: 0.82rem; color: var(--ink-muted);" id="mailboxCountText">共封存 1 封慢递</span>
         </div>
@@ -615,13 +615,17 @@
     </section>
   </main>
 
+  <footer style="max-width: 1220px; margin: 0 auto 2.5rem; padding: 0 1.5rem; font-size: 0.75rem; color: var(--ink-muted); text-align: center; line-height: 1.7;">
+    本作品为《ICT与艺术》课程非官方概念交互邮票原型，票面太阳黄经度数为天文视觉刻度，非邮政面值或邮资；24 枚基础插画由 AI 辅助绘制并经人工精修。
+  </footer>
+
   <!-- 模拟 NFC 碰一碰演示弹窗 -->
-  <div class="nfc-overlay" id="nfcOverlay">
+  <div class="nfc-overlay" id="nfcOverlay" role="dialog" aria-modal="true" aria-labelledby="nfcModalTitle">
     <div class="nfc-modal">
       <div class="nfc-rings">NFC</div>
-      <h3 style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 0.35rem;">模拟手机轻触实体 NFC 节气邮票</h3>
+      <h3 id="nfcModalTitle" style="font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 0.35rem;">模拟手机轻触实体 NFC 节气邮票</h3>
       <p style="font-size: 0.84rem; color: var(--ink-soft);">
-        实体邮票背面贴装 NTAG215 芯片写入对应 URL 锚点（如 <code>?stamp=jingzhe</code>）。点击下方任意一枚样张，模拟现场“一碰苏醒”效果：
+        实体展品背面可贴装 NTAG215 标签并写入对应 URL 锚点（如 <code>?stamp=jingzhe</code>）。下方为课堂演示模拟入口（按 Esc 可关闭）：
       </p>
       <div class="nfc-choice-grid">
         <button class="btn" data-nfc-term="jingzhe" style="justify-content: center;">碰触 · 惊蛰 345°</button>
@@ -634,7 +638,7 @@
   </div>
 
   <!-- 提示条 -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
   <script src="design_stories.js"></script>

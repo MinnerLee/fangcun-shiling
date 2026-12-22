@@ -20,7 +20,7 @@ window.SOLAR_TERMS = [
       { name: '蛰虫始振', desc: '蛰居的虫类慢慢在洞中苏醒' },
       { name: '鱼陟负冰', desc: '河水渐融，鱼儿游到水面似背负碎冰' }
     ],
-    quote: { text: '立春之日，东郊迎春，布德行惠，命相布德和令。', source: '《礼记·月令》' },
+    quote: { text: '立春之日，天子亲帅三公九卿迎春于东郊，行庆施惠，命相布德和令。', source: '据《礼记·月令》概括' },
     sage: { name: '落下闳', dynasty: '西汉', deed: '创制《太初历》，确立正月为岁首与二十四节气官方历法地位' },
     climate: { northTemp: -1, southTemp: 6, rainfall: 15, daylightHours: 10.3 },
     farming: { north: '备耕积肥、检修农具', south: '春播育秧准备、油菜追肥' },
@@ -150,7 +150,7 @@ window.SOLAR_TERMS = [
       { name: '鸣鸠拂其羽', desc: '布谷鸟振羽啼鸣，催促春耕' },
       { name: '戴胜降于桑', desc: '戴胜鸟落于桑树，蚕事将兴' }
     ],
-    quote: { text: '三月中，自雨水后，土膏脉动，今又雨其谷于水也。', source: '《通纬·孝经援神契》' },
+    quote: { text: '三月中，自雨水后，土膏脉动，今又雨其谷于水也。', source: '《月令七十二候集解》（更早归属待核）' },
     sage: { name: '陆羽', dynasty: '唐代', deed: '著《茶经》，将谷雨茶时令与江南农桑文化播扬后世' },
     climate: { northTemp: 18, southTemp: 20, rainfall: 95, daylightHours: 13.4 },
     farming: { north: '春玉米、高粱、大豆集中播种', south: '早稻移栽收尾、谷雨茶采制' },
@@ -636,3 +636,37 @@ window.CITIES_PRESET = [
   { name: '哈尔滨', lat: '45.80°N', lon: '126.53°E', defaultTemp: -12, defaultWeather: 'snow' },
   { name: '广州', lat: '23.13°N', lon: '113.26°E', defaultTemp: 19, defaultWeather: 'sunny' }
 ];
+
+// 2026 年二十四节气精确交节时刻表（UTC，来源：香港天文台 2026 年二十四节气表）
+// 超出 2026 年覆盖区间时，app.js 自动降级为「按常见公历日期估算」并标注说明
+window.SOLAR_TERMS_EXACT_UTC = {
+  source: '香港天文台 2026 年二十四节气表',
+  entries: [
+    { id: 'dongzhi',     utc: '2025-12-21T15:03:00Z' },
+    { id: 'xiaohan',     utc: '2026-01-05T08:23:00Z' },
+    { id: 'dahan',       utc: '2026-01-20T01:45:00Z' },
+    { id: 'lichun',      utc: '2026-02-03T20:02:00Z' },
+    { id: 'yushui',      utc: '2026-02-18T15:52:00Z' },
+    { id: 'jingzhe',     utc: '2026-03-05T13:59:00Z' },
+    { id: 'chunfen',     utc: '2026-03-20T14:46:00Z' },
+    { id: 'qingming',    utc: '2026-04-04T18:40:00Z' },
+    { id: 'guyu',        utc: '2026-04-20T01:39:00Z' },
+    { id: 'lixia',       utc: '2026-05-05T11:49:00Z' },
+    { id: 'xiaoman',     utc: '2026-05-21T00:37:00Z' },
+    { id: 'mangzhong',   utc: '2026-06-05T15:48:00Z' },
+    { id: 'xiazhi',      utc: '2026-06-21T08:24:00Z' },
+    { id: 'xiaoshu',     utc: '2026-07-07T01:57:00Z' },
+    { id: 'dashu',       utc: '2026-07-22T19:13:00Z' },
+    { id: 'liqiu',       utc: '2026-08-07T11:43:00Z' },
+    { id: 'chushu',      utc: '2026-08-23T02:19:00Z' },
+    { id: 'bailu',       utc: '2026-09-07T14:41:00Z' },
+    { id: 'qiufen',      utc: '2026-09-23T00:05:00Z' },
+    { id: 'hanlu',       utc: '2026-10-08T06:29:00Z' },
+    { id: 'shuangjiang', utc: '2026-10-23T09:38:00Z' },
+    { id: 'lidong',      utc: '2026-11-07T09:52:00Z' },
+    { id: 'xiaoxue',     utc: '2026-11-22T07:23:00Z' },
+    { id: 'daxue',       utc: '2026-12-07T02:52:00Z' },
+    { id: 'dongzhi',     utc: '2026-12-21T20:50:00Z' },
+    { id: 'xiaohan',     utc: '2027-01-05T14:10:00Z' }
+  ]
+};

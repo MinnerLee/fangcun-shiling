@@ -2,18 +2,69 @@
   const TERMS = window.SOLAR_TERMS;
   const CITIES = window.CITIES_PRESET;
 
-  // ---------- 状态管理 ----------
+  // ---------- 状态管理与非阻塞持久化适配器 ----------
   const STORAGE_KEYS = {
     collected: 'fcsl_collected_v1',
     mails: 'fcsl_slowmails_v1'
   };
 
-  function getLiveSolarTerm() {
-    const now = new Date();
+  let storageWarned = false;
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      localStorage.setItem(key, val);
+      return true;
+    } catch (e) {
+      if (!storageWarned) {
+        storageWarned = true;
+        setTimeout(() => showToast('当前浏览器已禁用或空间不足，本次操作仅在当前页面保留'), 120);
+      }
+      return false;
+    }
+  }
+
+  function escapeHtmlText(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getLiveSolarTerm(nowInput) {
+    const now = nowInput instanceof Date ? nowInput : new Date();
+    const nowMs = now.getTime();
+    const exactTable = window.SOLAR_TERMS_EXACT_UTC;
+
+    if (exactTable && Array.isArray(exactTable.entries) && exactTable.entries.length >= 2) {
+      const parsed = exactTable.entries.map(e => ({ id: e.id, ms: Date.parse(e.utc) }));
+      const firstMs = parsed[0].ms;
+      const lastMs = parsed[parsed.length - 1].ms;
+      if (nowMs >= firstMs && nowMs < lastMs) {
+        let curIdx = 0;
+        for (let i = 0; i < parsed.length - 1; i++) {
+          if (nowMs >= parsed[i].ms) curIdx = i;
+        }
+        const current = TERMS.find(t => t.id === parsed[curIdx].id) || TERMS[0];
+        const nextEntry = parsed[curIdx + 1];
+        const next = TERMS.find(t => t.id === nextEntry.id) || TERMS[0];
+        const daysLeft = Math.max(1, Math.ceil((nextEntry.ms - nowMs) / (1000 * 60 * 60 * 24)));
+        return { current, next, daysLeft, now, isExact: true, source: exactTable.source };
+      }
+    }
+
+    // 超出精确表覆盖范围时，按常见公历日期估算
     const m = now.getMonth() + 1;
     const d = now.getDate();
     const md = m * 100 + d;
-    // 按公历月日排序查找当前最近已交节的节气
     const sorted = [...TERMS].sort((a, b) => (a.approxMonth * 100 + a.approxDay) - (b.approxMonth * 100 + b.approxDay));
     let current = sorted[sorted.length - 1];
     for (const t of sorted) {
@@ -28,10 +79,10 @@
     if (targetDate <= now) targetDate.setFullYear(now.getFullYear() + 1);
     const daysLeft = Math.max(1, Math.ceil((targetDate - now) / (1000 * 60 * 60 * 24)));
 
-    return { current, next, daysLeft, now };
+    return { current, next, daysLeft, now, isExact: false, source: '按常见公历日期估算' };
   }
 
-  const LIVE = getLiveSolarTerm();
+  let LIVE = getLiveSolarTerm();
 
   let state = {
     activeView: 'album',
@@ -59,25 +110,42 @@
 
   function loadCollected() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.collected));
-      if (Array.isArray(saved) && saved.length) return new Set(saved);
+      const raw = safeStorageGet(STORAGE_KEYS.collected);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved)) {
+          const valid = saved.filter(id => typeof id === 'string' && TERMS.some(t => t.id === id));
+          if (valid.length) return new Set(valid);
+        }
+      }
     } catch (e) {}
     return new Set(['jingzhe', 'mangzhong', 'bailu', 'daxue']);
   }
 
+  function updateCollectionBadge() {
+    const badge = document.getElementById('collectionBadge');
+    if (badge) badge.textContent = `集邮 ${state.collectedIds.size}/24`;
+  }
+
   function saveCollected() {
-    localStorage.setItem(STORAGE_KEYS.collected, JSON.stringify([...state.collectedIds]));
-    document.getElementById('collectionBadge').textContent = `集邮 ${state.collectedIds.size}/24`;
+    safeStorageSet(STORAGE_KEYS.collected, JSON.stringify([...state.collectedIds]));
+    updateCollectionBadge();
   }
 
   function loadMails() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.mails));
-      if (Array.isArray(saved) && saved.length) return saved;
+      const raw = safeStorageGet(STORAGE_KEYS.mails);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved)) {
+          return saved.filter(m => m && typeof m === 'object' && typeof m.message === 'string');
+        }
+      }
     } catch (e) {}
     return [
       {
         id: 'seed-1',
+        isSeed: true,
         stampId: 'daxue',
         targetTermId: 'dongzhi',
         to: '未来的自己',
@@ -90,7 +158,7 @@
   }
 
   function saveMails() {
-    localStorage.setItem(STORAGE_KEYS.mails, JSON.stringify(state.mails));
+    return safeStorageSet(STORAGE_KEYS.mails, JSON.stringify(state.mails));
   }
 
   function getTerm(id) {
@@ -331,7 +399,7 @@
       const col = seasonColors[term.season];
 
       html += `
-        <g class="wheel-node" data-term-id="${term.id}" opacity="${op}">
+        <g class="wheel-node" data-term-id="${term.id}" opacity="${op}" tabindex="0" role="button" aria-label="选择节气 ${term.name}，黄经 ${term.longitude} 度" aria-pressed="${isSelected ? 'true' : 'false'}">
           <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
             stroke="${isSelected ? '#B83B2A' : '#D5C9B6'}" stroke-width="${isSelected ? 2.4 : 1}" />
           ${term.featured ? `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="10.5" fill="none" stroke="#B83B2A" stroke-width="1.2" stroke-dasharray="2 2" />` : ''}
@@ -359,6 +427,12 @@
     svg.querySelectorAll('.wheel-node').forEach(node => {
       node.addEventListener('click', () => {
         selectTerm(node.dataset.termId);
+      });
+      node.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectTerm(node.dataset.termId);
+        }
       });
     });
   }
@@ -445,9 +519,9 @@
     grid.innerHTML = list.map(t => {
       const isCol = state.collectedIds.has(t.id);
       return `
-        <div class="stamp-card ${t.featured ? 'featured' : ''}" data-grid-term="${t.id}" style="padding: 8px;">
+        <div class="stamp-card ${t.featured ? 'featured' : ''}" data-grid-term="${t.id}" tabindex="0" role="button" aria-label="${t.name}，黄经${t.longitude}度，${isCol ? '已收藏，' : ''}点击进入互动体验" style="padding: 8px;">
           ${t.featured ? '<span class="featured-ribbon">精选动态样张</span>' : ''}
-          <img src="stamps/ai/${t.code}_${t.id}.png?v=5" alt="${t.name}邮票" loading="lazy" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
+          <img src="stamps/ai/${t.code}_${t.id}.png?v=5" alt="${t.name}节气概念邮票（黄经${t.longitude}°）" loading="lazy" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
           <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0.45rem 0.2rem 0.1rem;">
             <strong style="font-family: var(--font-serif); font-size: 0.96rem;">${t.name}</strong>
             <span style="font-size: 0.76rem; color: var(--cinnabar); font-weight: 600;">${t.longitude}° · ${t.code}</span>
@@ -458,10 +532,17 @@
     }).join('');
 
     grid.querySelectorAll('[data-grid-term]').forEach(card => {
-      card.addEventListener('click', () => {
+      const openCard = () => {
         selectTerm(card.dataset.gridTerm);
         state.studioFlipped = false;
         switchView('studio');
+      };
+      card.addEventListener('click', openCard);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openCard();
+        }
       });
     });
   }
@@ -568,16 +649,19 @@
 
     const cur = TERMS[selectedIdx];
     document.getElementById('vizHoverReadout').textContent =
-      `当前聚焦：${cur.name}（黄经 ${cur.longitude}° · 北方 ${cur.climate.northTemp}°C / 南方 ${cur.climate.southTemp}°C · 相对降水 ${cur.climate.rainfall}mm）`;
+      `当前聚焦：${cur.name}（黄经 ${cur.longitude}° · 北方示意 ${cur.climate.northTemp}°C / 南方示意 ${cur.climate.southTemp}°C · 相对降水指数 ${cur.climate.rainfall}）`;
   }
 
   function bindClimateVizClick() {
     const canvas = document.getElementById('climateVizCanvas');
     canvas.addEventListener('click', e => {
       const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const wLogical = Math.max(600, rect.width || 900);
       const padL = 44, padR = 24;
-      const plotW = rect.width - padL - padR;
-      const ratio = (e.clientX - rect.left - padL) / plotW;
+      const xLogical = (e.clientX - rect.left) * (wLogical / rect.width);
+      const plotW = wLogical - padL - padR;
+      const ratio = (xLogical - padL) / plotW;
       const idx = Math.max(0, Math.min(TERMS.length - 1, Math.round(ratio * (TERMS.length - 1))));
       selectTerm(TERMS[idx].id);
     });
@@ -700,7 +784,7 @@
       </div>
 
       <div style="border-top: 1px dashed var(--line); padding-top: 0.6rem; display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink-muted);">
-        <span>NFC 芯片：NTAG215-${t.code}</span>
+        <span>实体标签建议编码：NTAG215-${t.code}</span>
         <span>${t.sage.name}：${t.sage.deed.slice(0, 14)}…</span>
       </div>
     `;
@@ -1336,8 +1420,27 @@
     return b64.replace(/.{1,76}/g, '$&\r\n').trimEnd();
   }
 
+  // 严格遵循 RFC 2047 §2：每个编码词不超过 75 个字符，按 UTF-8 字节边界安全切分并折叠
   function encodeMimeHeader(text) {
-    return `=?UTF-8?B?${utf8ToBase64(text)}?=`;
+    const str = String(text || '');
+    if (/^[\x20-\x7E]*$/.test(str) && str.length <= 70) return str;
+    const encoder = new TextEncoder();
+    const chunks = [];
+    let curChars = '';
+    let curBytes = 0;
+    for (const ch of str) {
+      const bLen = encoder.encode(ch).length;
+      if (curBytes + bLen > 42 && curChars) {
+        chunks.push(`=?UTF-8?B?${utf8ToBase64(curChars)}?=`);
+        curChars = ch;
+        curBytes = bLen;
+      } else {
+        curChars += ch;
+        curBytes += bLen;
+      }
+    }
+    if (curChars) chunks.push(`=?UTF-8?B?${utf8ToBase64(curChars)}?=`);
+    return chunks.join('\r\n ');
   }
 
   function escapeHtmlMail(s) {
@@ -1439,13 +1542,41 @@
     return cv.toDataURL('image/png').split(',')[1];
   }
 
-  function exportRealEmailEml() {
+  // 尝试将高清官方宋画邮票 PNG 缩放至 450x600 导出（与预览同源）；离线 file:// 若遇跨域限制则自动降级并提示
+  function loadOfficialStampBase64(term) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = 450; cv.height = 600;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, 450, 600);
+          const b64 = cv.toDataURL('image/png').split(',')[1];
+          resolve({ b64, fallback: false });
+        } catch (e) {
+          resolve({ b64: renderOfficialStampBase64(term), fallback: true });
+        }
+      };
+      img.onerror = () => resolve({ b64: renderOfficialStampBase64(term), fallback: true });
+      img.src = `stamps/ai/${term.code}_${term.id}.png?v=5`;
+    });
+  }
+
+  async function exportRealEmailEml() {
     renderPostmark();
     const stampTerm = getTerm(document.getElementById('mailStampSelect').value);
     const targetTerm = getTerm(document.getElementById('mailTargetTerm').value);
     const toName = document.getElementById('mailTo').value.trim() || '远方的朋友';
     const fromName = document.getElementById('mailFrom').value.trim() || '方寸旅人';
-    const toEmail = document.getElementById('mailToEmail').value.trim() || 'friend@example.com';
+    const rawEmail = document.getElementById('mailToEmail').value.trim();
+    const emailRe = /^[^\s@<>(),;:"\\[\]]+@[^\s@<>(),;:"\\[\]]+\.[^\s@<>(),;:"\\[\]]+$/;
+    if (rawEmail && !emailRe.test(rawEmail)) {
+      showToast('请输入合法的收件人邮箱地址（或留空使用演示占位地址）');
+      document.getElementById('mailToEmail').focus();
+      return;
+    }
+    const toEmail = rawEmail || 'friend@example.com';
     const rawSubject = document.getElementById('mailSubject').value.trim() ||
       `【方寸时令】${state.customMailStamp ? state.customMailStamp.title : stampTerm.name}来信 · 附专属节气邮票`;
     const message = document.getElementById('mailMessage').value.trim();
@@ -1462,12 +1593,30 @@
       ? `${state.customMailStamp.subtitle}（方寸工坊自创）`
       : `“${stampTerm.quote.text}” —— ${stampTerm.quote.source}`;
 
-    const stampB64 = state.customMailStamp
-      ? state.customMailStamp.dataUrl.split(',')[1]
-      : renderOfficialStampBase64(stampTerm);
+    let stampB64 = '';
+    let usedOfficialFallback = false;
+    if (state.customMailStamp) {
+      stampB64 = state.customMailStamp.dataUrl.split(',')[1];
+    } else {
+      const res = await loadOfficialStampBase64(stampTerm);
+      stampB64 = res.b64;
+      usedOfficialFallback = res.fallback;
+    }
     const postmarkB64 = document.getElementById('postmarkCanvas').toDataURL('image/png').split(',')[1];
 
     const dateDot = formatDateDot(LIVE.now);
+    const plainBody = [
+      `【方寸时令 · 中国时令邮驿】(${dateDot})`,
+      `约定节气：${targetTerm.name}（黄经 ${targetTerm.longitude}°）`,
+      `致 ${toName}：`,
+      ``,
+      message,
+      ``,
+      `—— ${fromName}（盖戳于 ${state.postmark.city} · ${dateDot}）`,
+      `贴附邮票：${stampLabel}`,
+      `时令典籍注脚：${quoteLine}`
+    ].join('\r\n');
+
     const htmlBody = `<!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="UTF-8" /></head>
@@ -1489,7 +1638,7 @@
           <tr>
             <td valign="top" style="padding-right:20px;">
               <div style="font-size:12px;color:#B83B2A;letter-spacing:2px;margin-bottom:10px;font-weight:bold;">
-                约定开启时令：${escapeHtmlMail(targetTerm.name)}（黄经 ${targetTerm.longitude}°）
+                约定节气：${escapeHtmlMail(targetTerm.name)}（黄经 ${targetTerm.longitude}°）
               </div>
               <div style="font-family:'Songti SC',Georgia,serif;font-size:17px;margin-bottom:14px;color:#1F2421;">
                 致 <strong>${escapeHtmlMail(toName)}</strong>：
@@ -1507,7 +1656,7 @@
                 <img src="cid:solar_stamp@fangcun" width="136" alt="节气邮票" style="display:block;margin-left:auto;border:1px solid #E5DCCB;border-radius:4px;" />
               </div>
               <div style="margin-top:-36px;margin-right:38px;">
-                <img src="cid:weather_postmark@fangcun" width="96" alt="实时气象邮戳" style="display:block;opacity:0.9;" />
+                <img src="cid:weather_postmark@fangcun" width="96" alt="气象主题邮戳" style="display:block;opacity:0.9;" />
               </div>
               <div style="font-size:11px;color:#7B827C;margin-top:8px;text-align:right;line-height:1.5;">
                 贴附邮票：<br/>${escapeHtmlMail(stampLabel)}
@@ -1526,7 +1675,8 @@
 </body>
 </html>`;
 
-    const boundary = `----=_FangcunShiling_${Date.now()}`;
+    const relBoundary = `----=_FangcunRel_${Date.now()}`;
+    const altBoundary = `----=_FangcunAlt_${Date.now()}`;
     const rfcDate = new Date().toUTCString();
     const emlLines = [
       `From: ${encodeMimeHeader(fromName)} <shiling@fangcun.local>`,
@@ -1535,15 +1685,26 @@
       `Date: ${rfcDate}`,
       `MIME-Version: 1.0`,
       `X-Unsent: 1`,
-      `Content-Type: multipart/related; type="text/html"; boundary="${boundary}"`,
+      `Content-Type: multipart/related; type="multipart/alternative"; boundary="${relBoundary}"`,
       ``,
-      `--${boundary}`,
+      `--${relBoundary}`,
+      `Content-Type: multipart/alternative; boundary="${altBoundary}"`,
+      ``,
+      `--${altBoundary}`,
+      `Content-Type: text/plain; charset="UTF-8"`,
+      `Content-Transfer-Encoding: base64`,
+      ``,
+      wrapBase64(utf8ToBase64(plainBody)),
+      ``,
+      `--${altBoundary}`,
       `Content-Type: text/html; charset="UTF-8"`,
       `Content-Transfer-Encoding: base64`,
       ``,
       wrapBase64(utf8ToBase64(htmlBody)),
       ``,
-      `--${boundary}`,
+      `--${altBoundary}--`,
+      ``,
+      `--${relBoundary}`,
       `Content-Type: image/png; name="solar_stamp.png"`,
       `Content-Transfer-Encoding: base64`,
       `Content-ID: <solar_stamp@fangcun>`,
@@ -1551,7 +1712,7 @@
       ``,
       wrapBase64(stampB64),
       ``,
-      `--${boundary}`,
+      `--${relBoundary}`,
       `Content-Type: image/png; name="weather_postmark.png"`,
       `Content-Transfer-Encoding: base64`,
       `Content-ID: <weather_postmark@fangcun>`,
@@ -1559,7 +1720,7 @@
       ``,
       wrapBase64(postmarkB64),
       ``,
-      `--${boundary}--`,
+      `--${relBoundary}--`,
       ``
     ];
 
@@ -1573,7 +1734,11 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
 
     SoundEngine.playStampThud();
-    showToast('标准 .eml 邮件已生成！用邮件客户端双击即可带邮票直接发送');
+    if (usedOfficialFallback) {
+      showToast('离线 file:// 限制：邮件草稿已导出（本次内嵌简化版官方邮票；在线版可内嵌高清原票）');
+    } else {
+      showToast('标准 .eml 邮件草稿已生成（含纯文本备份与内嵌双图），可在桌面邮件客户端打开查看/编辑');
+    }
   }
 
   // ---------- 视图四：节气慢递 ----------
@@ -1610,27 +1775,47 @@
 
   function renderMailbox() {
     const listEl = document.getElementById('mailboxList');
-    document.getElementById('mailboxCountText').textContent = `共封存 ${state.mails.length} 封慢递`;
+    document.getElementById('mailboxCountText').textContent = `共保存 ${state.mails.length} 封本地信笺`;
+    if (!state.mails.length) {
+      listEl.innerHTML = '<div style="font-size: 0.84rem; color: var(--ink-muted); padding: 0.8rem 0;">信箱暂无记录，写下一封约定节气的信笺吧。</div>';
+      return;
+    }
     listEl.innerHTML = state.mails.map(m => {
       const sTerm = getTerm(m.stampId);
       const tTerm = getTerm(m.targetTermId);
-      const stampTitle = m.customTitle ? `自创邮票：${m.customTitle} ${m.customDeg || ''}` : `贴票：${sTerm.name} ${sTerm.longitude}°`;
+      const stampTitle = m.customTitle
+        ? `自创邮票：${escapeHtmlText(m.customTitle)} ${escapeHtmlText(m.customDeg || '')}`
+        : `贴票：${sTerm.name} ${sTerm.longitude}°`;
+      const seedBadge = m.isSeed ? ' <span style="font-size:0.7rem;color:var(--ink-muted);font-weight:400;">（示例信笺）</span>' : '';
       return `
         <div class="mail-item">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <strong style="font-family: var(--font-serif); font-size: 1rem;">${stampTitle}</strong>
-            <span style="font-size: 0.74rem; color: var(--cinnabar); background: rgba(184,59,42,0.08); padding: 0.14rem 0.5rem; border-radius: 999px;">
-              将于「${tTerm.name}」开启
-            </span>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <strong style="font-family: var(--font-serif); font-size: 1rem;">${stampTitle}${seedBadge}</strong>
+            <div style="display: flex; align-items: center; gap: 0.45rem;">
+              <span style="font-size: 0.74rem; color: var(--cinnabar); background: rgba(184,59,42,0.08); padding: 0.14rem 0.5rem; border-radius: 999px;">
+                约定节气：${tTerm.name}
+              </span>
+              <button class="btn" data-del-mail="${escapeHtmlText(m.id)}" style="padding: 0.12rem 0.45rem; font-size: 0.72rem;">删除</button>
+            </div>
           </div>
-          <div style="font-size: 0.84rem; color: var(--ink-soft);">致 ${m.to}：${m.message}</div>
+          <div style="font-size: 0.84rem; color: var(--ink-soft); white-space: pre-wrap;">致 ${escapeHtmlText(m.to)}：${escapeHtmlText(m.message)}</div>
           <div style="display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--ink-muted); margin-top: 0.3rem;">
-            <span>邮戳：${m.city} · ${m.dateStr}</span>
-            <span>寄件人：${m.from}</span>
+            <span>邮戳：${escapeHtmlText(m.city)} · ${escapeHtmlText(m.dateStr)}</span>
+            <span>寄件人：${escapeHtmlText(m.from)}</span>
           </div>
         </div>
       `;
     }).join('');
+
+    listEl.querySelectorAll('[data-del-mail]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.delMail;
+        state.mails = state.mails.filter(x => String(x.id) !== id);
+        saveMails();
+        renderMailbox();
+        showToast('已从本地信箱移除该信笺');
+      });
+    });
   }
 
   // ---------- 初始化与事件绑定 ----------
@@ -1828,12 +2013,26 @@
       showToast(`慢递已封存！已贴附${label}`);
     });
 
-    // NFC 模拟弹窗
+    // NFC 模拟弹窗（支持 Esc 关闭与焦点归还）
     const nfcOverlay = document.getElementById('nfcOverlay');
-    document.getElementById('openNfcDemoBtn').addEventListener('click', () => nfcOverlay.classList.add('open'));
-    document.getElementById('closeNfcBtn').addEventListener('click', () => nfcOverlay.classList.remove('open'));
+    const openNfcBtn = document.getElementById('openNfcDemoBtn');
+    const closeNfcModal = () => {
+      nfcOverlay.classList.remove('open');
+      openNfcBtn.focus();
+    };
+    openNfcBtn.addEventListener('click', () => {
+      nfcOverlay.classList.add('open');
+      const firstChoice = nfcOverlay.querySelector('[data-nfc-term]');
+      if (firstChoice) firstChoice.focus();
+    });
+    document.getElementById('closeNfcBtn').addEventListener('click', closeNfcModal);
     nfcOverlay.addEventListener('click', e => {
-      if (e.target === nfcOverlay) nfcOverlay.classList.remove('open');
+      if (e.target === nfcOverlay) closeNfcModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nfcOverlay.classList.contains('open')) {
+        closeNfcModal();
+      }
     });
     document.querySelectorAll('[data-nfc-term]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1845,8 +2044,20 @@
         state.studioFlipped = false;
         switchView('studio');
         SoundEngine.playStampThud();
-        showToast(`NFC 感应成功！已唤醒「${getTerm(termId).name}」双生邮票`);
+        showToast(`模拟 NFC 感应成功！已唤醒「${getTerm(termId).name}」交互邮票`);
       });
+    });
+
+    // 切回前台时重算当前节气（处理跨日/交节边界）
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        LIVE = getLiveSolarTerm();
+        const badge = document.getElementById('liveTermBadge');
+        if (badge) {
+          badge.title = LIVE.isExact ? `精确交节时刻（${LIVE.source}）` : LIVE.source;
+          badge.innerHTML = `<span class="pill-dot"></span><span>当前节气：${LIVE.current.name} ${LIVE.current.longitude}°${LIVE.isExact ? '' : '（估算）'}</span>`;
+        }
+      }
     });
 
     window.addEventListener('resize', () => {
@@ -1857,9 +2068,11 @@
 
   // ---------- 启动 ----------
   function boot() {
-    document.getElementById('liveTermBadge').innerHTML =
-      `<span class="pill-dot"></span><span>当前节气：${LIVE.current.name} ${LIVE.current.longitude}°</span>`;
-    saveCollected();
+    const liveBadge = document.getElementById('liveTermBadge');
+    liveBadge.title = LIVE.isExact ? `精确交节时刻（${LIVE.source}）` : LIVE.source;
+    liveBadge.innerHTML =
+      `<span class="pill-dot"></span><span>当前节气：${LIVE.current.name} ${LIVE.current.longitude}°${LIVE.isExact ? '' : '（估算）'}</span>`;
+    updateCollectionBadge();
     populateSelects();
     initArtParticles();
     initEvents();
@@ -1882,7 +2095,7 @@
       saveCollected();
       selectTerm(nfcStamp);
       switchView('studio');
-      showToast(`NFC 链接唤醒成功：${getTerm(nfcStamp).name}`);
+      showToast(`URL 锚点唤醒成功：${getTerm(nfcStamp).name}`);
     }
   }
 

@@ -59,23 +59,41 @@
     return '"Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif';
   }
 
+  function escapeHtmlDiy(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function loadSavedStamps() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_CUSTOM));
-      if (Array.isArray(raw)) return raw;
+      if (Array.isArray(raw)) return raw.filter(s => s && typeof s.dataUrl === 'string' && s.dataUrl.startsWith('data:image/'));
     } catch (e) {}
     return [];
   }
 
   function persistSavedStamps() {
-    localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(diyState.savedStamps));
+    try {
+      localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(diyState.savedStamps));
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   let lastEditKey = null;
   let lastEditTime = 0;
+  const photoImageCache = new Map();
 
   function snapshotHistory() {
     lastEditKey = null;
+    if (diyState.photoDataUrl && diyState.photoImg) {
+      photoImageCache.set(diyState.photoDataUrl, diyState.photoImg);
+    }
     diyState.history.push(JSON.stringify({
       paletteId: diyState.paletteId,
       customTop: diyState.customTop,
@@ -84,9 +102,11 @@
       patternId: diyState.patternId,
       frameId: diyState.frameId,
       bgImageTermId: diyState.bgImageTermId,
+      photoDataUrl: diyState.photoDataUrl || '',
       photoFilter: diyState.photoFilter,
       photoScale: diyState.photoScale,
       paperTexture: diyState.paperTexture,
+      previewPostmark: !!diyState.previewPostmark,
       fontFamily: diyState.fontFamily,
       strokes: diyState.strokes,
       showPostalMark: diyState.showPostalMark,
@@ -134,7 +154,25 @@
     const prevBgId = diyState.bgImageTermId;
     Object.assign(diyState, prev);
     diyState.selectedUid = null;
+    if (diyState.photoDataUrl) {
+      const cached = photoImageCache.get(diyState.photoDataUrl);
+      if (cached) {
+        diyState.photoImg = cached;
+      } else {
+        const restoredImg = new Image();
+        restoredImg.onload = () => {
+          diyState.photoImg = restoredImg;
+          photoImageCache.set(diyState.photoDataUrl, restoredImg);
+          renderDiyCanvas();
+        };
+        restoredImg.src = diyState.photoDataUrl;
+      }
+    } else {
+      diyState.photoImg = null;
+    }
     syncControlInputs();
+    const pmChk = document.getElementById('diyPreviewPostmarkChk');
+    if (pmChk) pmChk.checked = !!diyState.previewPostmark;
     renderPaletteSwatches();
     if (diyState.bgImageTermId !== prevBgId) {
       loadBgImageByTermId(diyState.bgImageTermId);
@@ -780,21 +818,36 @@
   function bindCanvasDrag() {
     const canvas = document.getElementById('diyStampCanvas');
     if (!canvas) return;
+    let activePointerId = null;
+
+    const resetDragState = () => {
+      if (dragMode || activePointerId !== null) {
+        dragMode = null;
+        activeStroke = null;
+        activePointerId = null;
+        snapGuideX = false;
+        snapGuideY = false;
+        renderDiyCanvas();
+        renderSelectedInspector();
+      }
+    };
 
     canvas.addEventListener('pointerdown', e => {
+      if (activePointerId !== null && activePointerId !== e.pointerId) return;
       const pt = getCanvasCoords(e);
 
       // 0. 毛笔手绘签名模式
       if (diyState.brushMode) {
         snapshotHistory();
         dragMode = 'brush';
+        activePointerId = e.pointerId;
         activeStroke = {
           color: diyState.brushColor,
           size: diyState.brushSize,
           pts: [{ x: pt.x, y: pt.y, w: diyState.brushSize }]
         };
         diyState.strokes.push(activeStroke);
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
         renderDiyCanvas();
         return;
       }
@@ -808,13 +861,15 @@
         if (Math.hypot(lx, ly - (-boxR - 26)) <= 16) {
           snapshotHistory();
           dragMode = 'rotate';
-          canvas.setPointerCapture(e.pointerId);
+          activePointerId = e.pointerId;
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
           return;
         }
         if (Math.hypot(lx - boxR, ly - boxR) <= 16) {
           snapshotHistory();
           dragMode = 'scale';
-          canvas.setPointerCapture(e.pointerId);
+          activePointerId = e.pointerId;
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
           return;
         }
       }
@@ -833,12 +888,14 @@
         snapshotHistory();
         diyState.selectedUid = hit.uid;
         dragMode = 'move';
+        activePointerId = e.pointerId;
         dragOffsetX = pt.x - hit.x;
         dragOffsetY = pt.y - hit.y;
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       } else {
         diyState.selectedUid = null;
         dragMode = null;
+        activePointerId = null;
       }
       renderDiyCanvas();
       renderSelectedInspector();
@@ -846,6 +903,7 @@
     });
 
     canvas.addEventListener('pointermove', e => {
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
       if (dragMode === 'brush' && activeStroke) {
         const pt = getCanvasCoords(e);
         const last = activeStroke.pts[activeStroke.pts.length - 1];
@@ -882,16 +940,11 @@
       renderDiyCanvas();
     });
 
-    canvas.addEventListener('pointerup', () => {
-      if (dragMode) {
-        dragMode = null;
-        activeStroke = null;
-        snapGuideX = false;
-        snapGuideY = false;
-        renderDiyCanvas();
-        renderSelectedInspector();
-      }
+    canvas.addEventListener('pointerup', e => {
+      if (activePointerId === null || e.pointerId === activePointerId) resetDragState();
     });
+    canvas.addEventListener('pointercancel', resetDragState);
+    canvas.addEventListener('lostpointercapture', resetDragState);
   }
 
   function getItemDisplayName(item) {
@@ -942,7 +995,7 @@
 
   // 一键导出实体打样与 25mm NFC 定位双面打印卡 (1400x960 PNG)
   function exportPrintNfcCard() {
-    const { url } = exportCleanStamp();
+    const { url, fallbackUsed } = exportCleanStamp();
     const img = new Image();
     img.onload = () => {
       const cv = document.createElement('canvas');
@@ -1006,7 +1059,11 @@
       a.download = `方寸工坊_实体打印NFC定位卡_${diyState.title || '时令'}.png`;
       a.href = cv.toDataURL('image/png');
       a.click();
-      if (window.FCSL_APP) window.FCSL_APP.toast('实体打印与 NFC 定位卡（双面）已导出');
+      if (window.FCSL_APP) {
+        window.FCSL_APP.toast(fallbackUsed
+          ? '双面打印卡已导出（离线 file:// 模式不含官方插画底图；在线版可完整保留）'
+          : '实体打印与 NFC 定位卡（双面）已导出');
+      }
     };
     img.src = url;
   }
@@ -1171,14 +1228,15 @@
     }
     el.innerHTML = diyState.savedStamps.map(s => `
       <div class="diy-saved-card">
-        <img src="${s.dataUrl}" alt="${s.title}" />
+        <img src="${s.dataUrl}" alt="${escapeHtmlDiy(s.title)}" />
         <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-          <strong style="font-family:var(--font-serif); font-size:0.88rem;">${s.title}</strong>
-          <span style="font-size:0.72rem; color:var(--cinnabar);">${s.deg}</span>
+          <strong style="font-family:var(--font-serif); font-size:0.88rem;">${escapeHtmlDiy(s.title)}</strong>
+          <span style="font-size:0.72rem; color:var(--cinnabar);">${escapeHtmlDiy(s.deg)}</span>
         </div>
         <div style="display:flex; gap:0.35rem; width:100%;">
-          <button class="btn" style="flex:1; justify-content:center; padding:0.25rem 0.4rem; font-size:0.74rem;" data-use-saved="${s.id}">贴入慢递</button>
-          <a class="btn" style="padding:0.25rem 0.45rem; font-size:0.74rem; text-decoration:none;" href="${s.dataUrl}" download="自创邮票_${s.title}.png">下载</a>
+          <button class="btn" style="flex:1; justify-content:center; padding:0.25rem 0.4rem; font-size:0.74rem;" data-use-saved="${escapeHtmlDiy(s.id)}">贴入慢递</button>
+          <a class="btn" style="padding:0.25rem 0.45rem; font-size:0.74rem; text-decoration:none;" href="${s.dataUrl}" download="自创邮票_${escapeHtmlDiy(s.title)}.png">下载</a>
+          <button class="btn" style="padding:0.25rem 0.4rem; font-size:0.74rem;" data-del-saved="${escapeHtmlDiy(s.id)}" title="删除">×</button>
         </div>
       </div>
     `).join('');
@@ -1189,6 +1247,13 @@
         if (found && window.FCSL_APP && window.FCSL_APP.applyCustomStampToMail) {
           window.FCSL_APP.applyCustomStampToMail(found);
         }
+      });
+    });
+    el.querySelectorAll('[data-del-saved]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        diyState.savedStamps = diyState.savedStamps.filter(x => x.id !== btn.dataset.delSaved);
+        persistSavedStamps();
+        renderSavedGallery();
       });
     });
   }
@@ -1231,7 +1296,7 @@
     }
   }
 
-  function saveCurrentStamp() {
+  function buildCurrentStampRecord() {
     const { url: dataUrl, fallbackUsed } = exportCleanStamp();
     const record = {
       id: 'diy-' + Date.now(),
@@ -1241,11 +1306,16 @@
       code: diyState.code || 'DIY',
       dataUrl
     };
+    return { record, fallbackUsed };
+  }
+
+  function saveCurrentStamp() {
+    const { record, fallbackUsed } = buildCurrentStampRecord();
     diyState.savedStamps.unshift(record);
     if (diyState.savedStamps.length > 12) diyState.savedStamps.pop();
-    persistSavedStamps();
+    const persisted = persistSavedStamps();
     renderSavedGallery();
-    return { record, fallbackUsed };
+    return { record, fallbackUsed, persisted };
   }
 
   function initDiyStudio() {
@@ -1415,6 +1485,7 @@
     });
 
     document.getElementById('diyClearPhotoBtn').addEventListener('click', () => {
+      if (diyState.photoDataUrl || diyState.photoImg) snapshotHistory();
       diyState.photoDataUrl = '';
       diyState.photoImg = null;
       const inp = document.getElementById('diyPhotoUpload');
@@ -1480,24 +1551,33 @@
       a.click();
       if (window.FCSL_APP) {
         window.FCSL_APP.toast(fallbackUsed
-          ? '已导出纯矢量自创邮票（本地离线模式自动跳过外部底图）'
+          ? 'PNG 已导出（离线 file:// 模式受限，本次不含官方插画底图；在线版可完整保留）'
           : '高清透明齿孔 PNG 邮票已导出');
       }
     });
 
     document.getElementById('diySaveBtn').addEventListener('click', () => {
-      const { record, fallbackUsed } = saveCurrentStamp();
+      const { record, fallbackUsed, persisted } = saveCurrentStamp();
       if (window.FCSL_APP) {
-        window.FCSL_APP.toast(fallbackUsed
-          ? `已保存纯矢量版「${record.title}」（本地离线模式自动跳过外部底图）`
-          : `已保存「${record.title}」至我的自创邮票集`);
+        if (!persisted) {
+          window.FCSL_APP.toast(`本地存储空间不足或已禁用，「${record.title}」仅保留在本次页面内存（可直接下载 PNG）`);
+        } else {
+          window.FCSL_APP.toast(fallbackUsed
+            ? `已保存「${record.title}」（离线 file:// 模式不含官方插画底图）`
+            : `已保存「${record.title}」至我的自创邮票集（本机浏览器存储）`);
+        }
       }
     });
 
     document.getElementById('diySendToMailBtn').addEventListener('click', () => {
-      const { record } = saveCurrentStamp();
+      const { record, fallbackUsed, persisted } = saveCurrentStamp();
       if (window.FCSL_APP && window.FCSL_APP.applyCustomStampToMail) {
         window.FCSL_APP.applyCustomStampToMail(record);
+        if (fallbackUsed) {
+          window.FCSL_APP.toast(`已贴入「${record.title}」（离线 file:// 模式不含官方插画底图）`);
+        } else if (!persisted) {
+          window.FCSL_APP.toast(`已贴入「${record.title}」（本机存储不可用，作品集未持久化）`);
+        }
       }
     });
 

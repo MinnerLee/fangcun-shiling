@@ -1108,16 +1108,7 @@ html, body {
   transform: translateX(-50%) translateY(0);
 }
 
-@media (max-width: 960px) {
-  .topbar { padding: 0.75rem 1rem; }
-  .container { padding: 1.2rem 1rem 3rem; }
-  .wheel-layout, .studio-layout, .postmark-layout, .slowmail-layout, .diy-layout {
-    grid-template-columns: 1fr;
-  }
-  .phenology-grid { grid-template-columns: 1fr; }
-  .postcard-preview { aspect-ratio: auto; grid-template-columns: 1fr; }
-  .postcard-left { border-right: none; border-bottom: 1px dashed var(--line); padding-right: 0; padding-bottom: 1rem; }
-}
+/* 窄屏响应规则统一移至文件末尾，避免被后续 .diy-layout 定义覆盖 */
 
 /* ==================== 方寸工坊 DIY 设计台 ==================== */
 .diy-layout {
@@ -1432,5 +1423,42 @@ html, body {
 
 #diyStampCanvas.brush-active {
   cursor: crosshair !important;
+}
+
+/* ==================== 键盘可访问性与窄屏适配（置于末尾确保优先级） ==================== */
+button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .topbar { padding: 0.75rem 1rem; }
+  .container { padding: 1.2rem 1rem 3rem; }
+  .wheel-layout, .studio-layout, .postmark-layout, .slowmail-layout, .diy-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel-card, .diy-layout > *, .postmark-layout > *, .slowmail-layout > * {
+    min-width: 0;
+  }
+  .phenology-grid { grid-template-columns: 1fr; }
+  .postcard-preview { aspect-ratio: auto; grid-template-columns: 1fr; }
+  .postcard-left { border-right: none; border-bottom: 1px dashed var(--line); padding-right: 0; padding-bottom: 1rem; }
+}
+
+@media (max-width: 600px) {
+  .form-row-2, .dual-meta-grid, .nfc-choice-grid {
+    grid-template-columns: 1fr;
+  }
+  .diy-palette-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .postmark-paper-pad, #postmarkCanvas {
+    max-width: 100%;
+    height: auto;
+  }
+  .diy-canvas-wrap, #diyStampCanvas {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
