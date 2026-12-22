@@ -705,7 +705,19 @@
       </div>
     `;
 
-    // 右侧详细文化考据面板
+    // 右侧详细文化考据与「票面设计解码」策展导览面板
+    const storyData = (window.STAMP_DESIGN_STORIES && window.STAMP_DESIGN_STORIES[t.id]) || null;
+    const storyHtml = storyData ? `
+      <div class="design-story-card">
+        <div class="design-story-kicker">票面设计解码 · 为什么要这样画？</div>
+        <div class="design-story-headline">${storyData.headline}</div>
+        <div class="design-motif-tags">
+          ${storyData.motifs.map(m => `<span class="design-motif-tag">✦ ${m}</span>`).join('')}
+        </div>
+        <div class="design-story-body">${storyData.story}</div>
+      </div>
+    ` : '';
+
     document.getElementById('studioInfoPanel').innerHTML = `
       <div class="panel-card">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.6rem;">
@@ -721,6 +733,8 @@
           </div>
         </div>
         <p style="font-family: var(--font-serif); font-size: 1.02rem; color: var(--ink-soft); margin-top: 0.5rem;">诗意注脚：“${t.poem}”</p>
+
+        ${storyHtml}
 
         <div style="margin-top: 1.15rem;">
           <div style="font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.5rem; letter-spacing: 0.08em;">物候三候（七十二候体系）</div>

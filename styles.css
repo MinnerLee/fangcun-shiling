@@ -764,6 +764,54 @@ html, body {
   margin-top: 0.3rem;
 }
 
+.design-story-card {
+  margin-top: 1.05rem;
+  background: linear-gradient(135deg, #FAF4E8 0%, #F4ECE0 100%);
+  border: 1px solid #DFD2BC;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  position: relative;
+}
+
+.design-story-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--cinnabar);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.design-story-headline {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+
+.design-motif-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.design-motif-tag {
+  font-size: 0.72rem;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(40, 70, 75, 0.1);
+  color: var(--jade);
+  border: 1px solid rgba(40, 70, 75, 0.2);
+  font-weight: 600;
+}
+
+.design-story-body {
+  font-size: 0.88rem;
+  line-height: 1.78;
+  color: var(--ink-soft);
+}
+
 .dual-meta-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
