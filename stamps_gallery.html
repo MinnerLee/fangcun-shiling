@@ -177,10 +177,10 @@
         </div>
       </div>
       <div class="sheet-card">
-        <img src="stamps/sheets/winter_sheet.jpg?v=3" alt="冬季六节气邮票大版张" onclick="openSheetZoom(this.src, '冬季六节气大版张（立冬 225° – 大寒 300°）')" />
+        <img src="stamps/sheets/winter_sheet.jpg?v=4" alt="冬季六节气邮票大版张" onclick="openSheetZoom(this.src, '冬季六节气大版张（立冬 225° – 大寒 300°）')" />
         <div class="sheet-caption">
           <div><strong style="font-family: var(--font-serif);">冬 · 闭藏待春（24-19 至 24-24）</strong><div style="font-size: 0.78rem; color: var(--ink-muted);">立冬 · 小雪 · ★大雪 · 冬至 · 小寒 · 大寒</div></div>
-          <a class="btn" href="stamps/sheets/winter_sheet.jpg?v=3" download="方寸时令_冬季6枚大版张.jpg" style="text-decoration: none;">下载</a>
+          <a class="btn" href="stamps/sheets/winter_sheet.jpg?v=4" download="方寸时令_冬季6枚大版张.jpg" style="text-decoration: none;">下载</a>
         </div>
       </div>
     </div>
@@ -221,7 +221,7 @@
         return t.season === seasonFilter;
       });
       grid.innerHTML = list.map(t => {
-        const src = `stamps/ai/${t.code}_${t.id}.png?v=4`;
+        const src = `stamps/ai/${t.code}_${t.id}.png?v=5`;
         return `
           <div class="stamp-case-card ${t.featured ? 'featured' : ''}" onclick="openStampDetail('${t.id}')">
             ${t.featured ? '<span class="featured-ribbon">精选核心样张</span>' : ''}
@@ -243,7 +243,7 @@
 
     function openStampDetail(id) {
       const t = TERMS.find(x => x.id === id);
-      const aiSrc = `stamps/ai/${t.code}_${t.id}.png?v=4`;
+      const aiSrc = `stamps/ai/${t.code}_${t.id}.png?v=5`;
       const story = (window.STAMP_DESIGN_STORIES && window.STAMP_DESIGN_STORIES[t.id]) || null;
       const storyBlock = story ? `
         <div class="design-story-card" style="margin-top: 0;">
