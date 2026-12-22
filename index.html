@@ -215,6 +215,12 @@
               </select>
               <button class="btn btn-primary" id="diyAddCustomSealBtn" style="padding: 0.32rem 0.7rem; font-size: 0.78rem;">盖入闲章</button>
             </div>
+            <div class="diy-upload-sticker-bar">
+              <span style="font-size: 0.78rem; font-weight: 600; color: var(--jade);">自定义贴纸 / 校徽 PNG：</span>
+              <label class="btn" for="diyStickerUpload" style="padding: 0.28rem 0.65rem; font-size: 0.76rem; cursor: pointer;">+ 上传透明贴纸</label>
+              <input type="file" id="diyStickerUpload" accept="image/*" style="display: none;" />
+              <span style="font-size: 0.72rem; color: var(--ink-muted);">上传后可直接拖拽缩放旋转</span>
+            </div>
             <div class="filter-bar" id="diyCatTabs"></div>
             <div class="diy-sticker-grid" id="diyStickerGrid"></div>
             <div style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.65rem;">
@@ -302,8 +308,12 @@
 
             <div class="form-row-2">
               <div class="form-group">
-                <label class="form-label" for="diyCodeInput">自定义编号</label>
-                <input class="form-input" id="diyCodeInput" value="DIY-03" maxlength="12" />
+                <label class="form-label" for="diyFontSelect">书法字体风格</label>
+                <select class="form-select" id="diyFontSelect">
+                  <option value="songti">雅致宋体（雕版典籍风）</option>
+                  <option value="kaiti">古韵楷体（手书题跋风）</option>
+                  <option value="fangsong">清秀仿宋（瘦金公文风）</option>
+                </select>
               </div>
               <div class="form-group">
                 <label class="form-label" for="diyColorInk">文字与画框墨色</label>
@@ -311,7 +321,20 @@
               </div>
             </div>
 
-            <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--ink-soft); cursor: pointer;">
+            <div class="form-group">
+              <label class="form-label" for="diyCodeInput">自定义编号</label>
+              <input class="form-input" id="diyCodeInput" value="长春→南方" maxlength="12" />
+            </div>
+
+            <div class="diy-poem-box">
+              <label class="form-label" for="diyPoemTextInput" style="color: var(--jade);">添加可拖拽「竖排题跋诗句」（逗号/空格自动换行）</label>
+              <div style="display: flex; gap: 0.45rem;">
+                <input class="form-input" id="diyPoemTextInput" value="微雨众卉新，一雷惊蛰始" maxlength="28" style="flex: 1; font-size: 0.84rem;" />
+                <button class="btn btn-dark" id="diyAddPoemBtn" style="white-space: nowrap;">添加题跋</button>
+              </div>
+            </div>
+
+            <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--ink-soft); cursor: pointer; margin-top: 0.7rem;">
               <input type="checkbox" id="diyShowMarkChk" checked /> 显示「中国时令邮驿 · 方寸工坊」底部铭记
             </label>
           </div>
@@ -319,13 +342,33 @@
 
         <!-- 右侧：600x800 高清可拖拽邮票画布 -->
         <div class="panel-card diy-stage-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 0.5rem;">
-            <span style="font-size: 0.78rem; color: var(--ink-muted); letter-spacing: 0.06em;">CANVAS 600×800 HD · 直接拖拽画布素材</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 0.45rem;">
+            <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
+              <button class="btn" id="diyBrushToggleBtn" style="padding: 0.3rem 0.65rem;">毛笔手绘：关</button>
+              <label class="diy-preview-pm-pill">
+                <input type="checkbox" id="diyPostmarkPreviewChk" /> 预览盖戳
+              </label>
+              <label class="diy-preview-pm-pill" id="diyExportWithPmWrap" style="display: none;">
+                <input type="checkbox" id="diyExportWithPostmarkChk" /> 导出含邮戳
+              </label>
+            </div>
             <div style="display: flex; gap: 0.4rem;">
               <button class="btn" id="diyUndoBtn" style="padding: 0.3rem 0.65rem;">撤销</button>
               <button class="btn" id="diyRandomBtn" style="padding: 0.3rem 0.65rem;">随机灵感</button>
               <button class="btn" id="diyClearBtn" style="padding: 0.3rem 0.65rem;">清空素材</button>
             </div>
+          </div>
+
+          <!-- 毛笔自由手写签名控制条（开启毛笔模式后显示） -->
+          <div class="diy-brush-bar" id="diyBrushBar" style="display: none;">
+            <span style="font-size: 0.76rem; font-weight: 600; color: var(--cinnabar);">毛笔签名中：</span>
+            <button class="diy-ink-dot active" data-brush-col="#1F2421" style="background: #1F2421;" title="徽墨黑"></button>
+            <button class="diy-ink-dot" data-brush-col="#B83B2A" style="background: #B83B2A;" title="朱砂红"></button>
+            <button class="diy-ink-dot" data-brush-col="#E8C56E" style="background: #E8C56E;" title="鎏金"></button>
+            <button class="diy-ink-dot" data-brush-col="#FFFDF8" style="background: #FFFDF8; border: 1px solid #C8BCA6;" title="霜白"></button>
+            <label class="diy-mini-ctrl" style="margin-left: 0.25rem;">笔锋 <input type="range" id="diyBrushSize" min="2" max="14" value="5" style="width: 64px;" /></label>
+            <button class="btn" id="diyUndoStrokeBtn" style="padding: 0.2rem 0.5rem; font-size: 0.74rem;">撤一笔</button>
+            <button class="btn" id="diyClearStrokesBtn" style="padding: 0.2rem 0.5rem; font-size: 0.74rem;">清笔迹</button>
           </div>
 
           <div class="diy-canvas-wrap">

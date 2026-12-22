@@ -24,6 +24,13 @@
     photoFilter: 'song',
     photoScale: 1,
     paperTexture: true,
+    fontFamily: 'songti',
+    brushMode: false,
+    brushColor: '#1F2421',
+    brushSize: 5,
+    strokes: [],
+    previewPostmark: false,
+    exportWithPostmark: false,
     title: '惊蛰',
     deg: '345°',
     subtitle: '你那边的桃花开了吗？',
@@ -38,11 +45,19 @@
   };
 
   let uidCounter = 1;
-  let dragMode = null; // 'move' | 'scale' | 'rotate'
+  let dragMode = null; // 'move' | 'scale' | 'rotate' | 'brush'
+  let activeStroke = null;
   let dragOffsetX = 0;
   let dragOffsetY = 0;
   let snapGuideX = false;
   let snapGuideY = false;
+  const customImagesCache = new Map();
+
+  function getFontStack() {
+    if (diyState.fontFamily === 'kaiti') return '"Kaiti SC", "STKaiti", "KaiTi", "FangSong", serif';
+    if (diyState.fontFamily === 'fangsong') return '"FangSong", "STFangsong", "Songti SC", serif';
+    return '"Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif';
+  }
 
   function loadSavedStamps() {
     try {
@@ -72,6 +87,8 @@
       photoFilter: diyState.photoFilter,
       photoScale: diyState.photoScale,
       paperTexture: diyState.paperTexture,
+      fontFamily: diyState.fontFamily,
+      strokes: diyState.strokes,
       showPostalMark: diyState.showPostalMark,
       title: diyState.title,
       deg: diyState.deg,
@@ -155,6 +172,50 @@
     diyState.selectedUid = null;
     syncControlInputs();
     renderPaletteSwatches();
+    renderDiyCanvas();
+    renderSelectedInspector();
+    renderLayerList();
+  }
+
+  function addVerticalPoem(text) {
+    const clean = (text || '').trim();
+    if (!clean) return;
+    snapshotHistory();
+    const item = {
+      uid: uidCounter++,
+      stickerId: '__vertical_poem__',
+      poemText: clean,
+      x: 146,
+      y: 365,
+      scale: 1,
+      rot: 0,
+      color: diyState.customInk || '#FFFDF8',
+      opacity: 0.94
+    };
+    diyState.items.push(item);
+    diyState.selectedUid = item.uid;
+    renderDiyCanvas();
+    renderSelectedInspector();
+    renderLayerList();
+  }
+
+  function addCustomImageSticker(dataUrl, img, fileName) {
+    customImagesCache.set(dataUrl, img);
+    snapshotHistory();
+    const item = {
+      uid: uidCounter++,
+      stickerId: '__custom_image__',
+      imageUrl: dataUrl,
+      imageName: (fileName || '贴纸').replace(/\.[^.]+$/, '').slice(0, 8),
+      x: 300,
+      y: 380,
+      scale: 1.5,
+      rot: 0,
+      color: '#FFFFFF',
+      opacity: 1
+    };
+    diyState.items.push(item);
+    diyState.selectedUid = item.uid;
     renderDiyCanvas();
     renderSelectedInspector();
     renderLayerList();
@@ -315,7 +376,7 @@
     // 画框装饰（底层）
     drawStampFrameDecoration(ctx, diyState.frameId, diyState.customInk);
 
-    // 3. 逐层绘制用户摆放的矢量素材与自定义篆刻闲章
+    // 3. 逐层绘制用户摆放的矢量素材、自定义闲章、竖排题跋与上传透明贴纸
     diyState.items.forEach(item => {
       ctx.save();
       ctx.translate(item.x, item.y);
@@ -324,12 +385,21 @@
       ctx.globalAlpha = item.opacity;
       if (item.stickerId === '__custom_seal__') {
         drawCustomSeal(ctx, item);
+      } else if (item.stickerId === '__vertical_poem__') {
+        drawVerticalPoem(ctx, item);
+      } else if (item.stickerId === '__custom_image__') {
+        drawCustomImageItem(ctx, item);
       } else {
         const def = getStickerDef(item.stickerId);
         if (def) def.draw(ctx, item.color);
       }
       ctx.restore();
     });
+
+    // 3.5 毛笔自由手写签名笔迹层
+    if (diyState.strokes && diyState.strokes.length) {
+      diyState.strokes.forEach(st => drawCalligraphyStroke(ctx, st));
+    }
 
     // 淡淡的宣纸丝绢肌理叠加（统一拼贴质感）
     if (diyState.paperTexture) {
@@ -365,6 +435,18 @@
 
     // 4. 绘制邮票文字、太阳黄经面值与铭记
     drawStampTypography(ctx);
+
+    // 4.5 可选叠盖实时气象邮戳预览（或随导出一起盖印）
+    const shouldDrawPm = (!forExport && diyState.previewPostmark) || (forExport && diyState.previewPostmark && diyState.exportWithPostmark);
+    if (shouldDrawPm) {
+      const pmCanvas = document.getElementById('postmarkCanvas');
+      if (pmCanvas) {
+        ctx.save();
+        ctx.globalAlpha = 0.84;
+        ctx.drawImage(pmCanvas, 344, 488, 184, 184);
+        ctx.restore();
+      }
+    }
 
     // 5. 若非导出模式且有选中元素，绘制轻量交互选中框、角点缩放手柄、顶部旋转手柄与磁吸对齐线
     if (!forExport) {
@@ -418,6 +500,70 @@
       }
     }
 
+    ctx.restore();
+  }
+
+  function drawVerticalPoem(ctx, item) {
+    const cols = (item.poemText || '').split(/[，。；、\s]+/).filter(Boolean);
+    if (!cols.length) return;
+    ctx.save();
+    ctx.fillStyle = item.color || '#FFFDF8';
+    ctx.font = `600 22px ${getFontStack()}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const colGap = 32;
+    const charGap = 26;
+    cols.forEach((line, ci) => {
+      const x = ((cols.length - 1) / 2 - ci) * colGap;
+      const chars = [...line];
+      chars.forEach((ch, ri) => {
+        const y = (ri - (chars.length - 1) / 2) * charGap;
+        ctx.fillText(ch, x, y);
+      });
+    });
+    ctx.restore();
+  }
+
+  function drawCustomImageItem(ctx, item) {
+    let img = customImagesCache.get(item.imageUrl);
+    if (!img && item.imageUrl) {
+      img = new Image();
+      img.onload = () => renderDiyCanvas();
+      img.src = item.imageUrl;
+      customImagesCache.set(item.imageUrl, img);
+    }
+    if (img && img.complete && img.naturalWidth) {
+      const maxDim = 104;
+      const sc = Math.min(maxDim / img.naturalWidth, maxDim / img.naturalHeight);
+      const dw = img.naturalWidth * sc;
+      const dh = img.naturalHeight * sc;
+      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    }
+  }
+
+  function drawCalligraphyStroke(ctx, st) {
+    if (!st.pts || st.pts.length < 1) return;
+    ctx.save();
+    ctx.strokeStyle = st.color || '#1F2421';
+    ctx.fillStyle = st.color || '#1F2421';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (st.pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(st.pts[0].x, st.pts[0].y, (st.size || 5) * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    for (let i = 1; i < st.pts.length; i++) {
+      const p0 = st.pts[i - 1];
+      const p1 = st.pts[i];
+      ctx.lineWidth = p1.w || st.size || 5;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -590,7 +736,7 @@
 
     // 右上角：竖排节气/主题名
     const chars = [...(diyState.title || '')];
-    ctx.font = 'bold 52px "Noto Serif SC", "Songti SC", "SimSun", serif';
+    ctx.font = `bold 52px ${getFontStack()}`;
     ctx.textAlign = 'center';
     chars.forEach((ch, idx) => {
       ctx.fillText(ch, 484, 148 + idx * 60);
@@ -599,7 +745,7 @@
     // 底部铭记与诗意副标
     ctx.textAlign = 'left';
     if (diyState.showPostalMark) {
-      ctx.font = 'bold 21px "Noto Serif SC", "Songti SC", serif';
+      ctx.font = `bold 21px ${getFontStack()}`;
       ctx.fillText('中国时令邮驿 · 方寸工坊', 96, 668);
     }
     ctx.font = '15px sans-serif';
@@ -637,6 +783,22 @@
 
     canvas.addEventListener('pointerdown', e => {
       const pt = getCanvasCoords(e);
+
+      // 0. 毛笔手绘签名模式
+      if (diyState.brushMode) {
+        snapshotHistory();
+        dragMode = 'brush';
+        activeStroke = {
+          color: diyState.brushColor,
+          size: diyState.brushSize,
+          pts: [{ x: pt.x, y: pt.y, w: diyState.brushSize }]
+        };
+        diyState.strokes.push(activeStroke);
+        canvas.setPointerCapture(e.pointerId);
+        renderDiyCanvas();
+        return;
+      }
+
       const currentSel = getSelectedItem();
 
       // 1. 优先命中当前选中元素的旋转手柄 / 缩放手柄
@@ -684,6 +846,18 @@
     });
 
     canvas.addEventListener('pointermove', e => {
+      if (dragMode === 'brush' && activeStroke) {
+        const pt = getCanvasCoords(e);
+        const last = activeStroke.pts[activeStroke.pts.length - 1];
+        const dist = Math.hypot(pt.x - last.x, pt.y - last.y);
+        if (dist >= 2) {
+          // 模拟毛笔笔锋：速度慢时略粗，速度快时略收锋
+          const dynW = Math.max(1.5, Math.min(activeStroke.size * 1.45, activeStroke.size * (1.28 - Math.min(0.55, dist / 45))));
+          activeStroke.pts.push({ x: pt.x, y: pt.y, w: Number(dynW.toFixed(2)) });
+          renderDiyCanvas();
+        }
+        return;
+      }
       if (!dragMode || !diyState.selectedUid) return;
       const sel = getSelectedItem();
       if (!sel) return;
@@ -711,6 +885,7 @@
     canvas.addEventListener('pointerup', () => {
       if (dragMode) {
         dragMode = null;
+        activeStroke = null;
         snapGuideX = false;
         snapGuideY = false;
         renderDiyCanvas();
@@ -721,6 +896,8 @@
 
   function getItemDisplayName(item) {
     if (item.stickerId === '__custom_seal__') return `自刻闲章·${item.sealText}`;
+    if (item.stickerId === '__vertical_poem__') return `竖排题跋·${(item.poemText || '').slice(0, 4)}`;
+    if (item.stickerId === '__custom_image__') return `自传贴纸·${item.imageName || '图'}`;
     const def = getStickerDef(item.stickerId);
     return def ? def.name : '素材';
   }
@@ -1034,6 +1211,7 @@
     if (pChk) pChk.checked = diyState.paperTexture;
     setVal('diyPhotoFilter', diyState.photoFilter);
     setVal('diyPhotoScale', diyState.photoScale);
+    setVal('diyFontSelect', diyState.fontFamily);
   }
 
   function exportCleanStamp() {
@@ -1119,6 +1297,88 @@
     document.getElementById('diyCodeInput').addEventListener('input', e => { snapshotForControl('code'); diyState.code = e.target.value; renderDiyCanvas(); });
     document.getElementById('diyShowMarkChk').addEventListener('change', e => { snapshotHistory(); diyState.showPostalMark = e.target.checked; renderDiyCanvas(); });
     document.getElementById('diyPaperTextureChk').addEventListener('change', e => { snapshotHistory(); diyState.paperTexture = e.target.checked; renderDiyCanvas(); });
+    document.getElementById('diyFontSelect').addEventListener('change', e => { snapshotHistory(); diyState.fontFamily = e.target.value; renderDiyCanvas(); });
+
+    // 添加竖排题跋诗句
+    document.getElementById('diyAddPoemBtn').addEventListener('click', () => {
+      const txt = document.getElementById('diyPoemTextInput').value.trim();
+      if (!txt) {
+        if (window.FCSL_APP) window.FCSL_APP.toast('请先输入诗句或题跋文字');
+        return;
+      }
+      addVerticalPoem(txt);
+      if (window.FCSL_APP) window.FCSL_APP.toast('已添加可拖拽的竖排题跋诗句');
+    });
+
+    // 上传自定义透明贴纸 / 校徽 PNG
+    document.getElementById('diyStickerUpload').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          addCustomImageSticker(ev.target.result, img, file.name);
+          if (window.FCSL_APP) window.FCSL_APP.toast(`已添加自定义贴纸「${file.name}」，可自由缩放旋转`);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // 毛笔自由手写签名控制
+    const brushToggleBtn = document.getElementById('diyBrushToggleBtn');
+    const brushBar = document.getElementById('diyBrushBar');
+    const stampCv = document.getElementById('diyStampCanvas');
+    brushToggleBtn.addEventListener('click', () => {
+      diyState.brushMode = !diyState.brushMode;
+      brushToggleBtn.textContent = diyState.brushMode ? '毛笔手绘：开' : '毛笔手绘：关';
+      brushToggleBtn.classList.toggle('btn-primary', diyState.brushMode);
+      brushBar.style.display = diyState.brushMode ? 'flex' : 'none';
+      stampCv.classList.toggle('brush-active', diyState.brushMode);
+      if (diyState.brushMode) {
+        diyState.selectedUid = null;
+        renderDiyCanvas();
+        renderSelectedInspector();
+        renderLayerList();
+      }
+    });
+
+    document.querySelectorAll('[data-brush-col]').forEach(dot => {
+      dot.addEventListener('click', () => {
+        diyState.brushColor = dot.dataset.brushCol;
+        document.querySelectorAll('[data-brush-col]').forEach(d => d.classList.toggle('active', d === dot));
+      });
+    });
+
+    document.getElementById('diyBrushSize').addEventListener('input', e => {
+      diyState.brushSize = Number(e.target.value);
+    });
+
+    document.getElementById('diyUndoStrokeBtn').addEventListener('click', () => {
+      if (!diyState.strokes.length) return;
+      snapshotHistory();
+      diyState.strokes.pop();
+      renderDiyCanvas();
+    });
+
+    document.getElementById('diyClearStrokesBtn').addEventListener('click', () => {
+      if (!diyState.strokes.length) return;
+      snapshotHistory();
+      diyState.strokes = [];
+      renderDiyCanvas();
+    });
+
+    // 实时气象邮戳叠加预览开关
+    document.getElementById('diyPostmarkPreviewChk').addEventListener('change', e => {
+      diyState.previewPostmark = e.target.checked;
+      document.getElementById('diyExportWithPmWrap').style.display = diyState.previewPostmark ? 'inline-flex' : 'none';
+      renderDiyCanvas();
+    });
+    document.getElementById('diyExportWithPostmarkChk').addEventListener('change', e => {
+      diyState.exportWithPostmark = e.target.checked;
+    });
 
     // 自定义刻字金石闲章
     document.getElementById('diyAddCustomSealBtn').addEventListener('click', () => {
