@@ -228,7 +228,7 @@
       });
       grid.innerHTML = list.map(t => {
         const src = styleMode === 'ai'
-          ? `stamps/ai/${t.code}_${t.id}.png`
+          ? `stamps/ai/${t.code}_${t.id}.png?v=2`
           : `stamps/${t.code}_${t.id}.svg`;
         return `
           <div class="stamp-case-card ${t.featured ? 'featured' : ''}" onclick="openStampDetail('${t.id}')">
@@ -251,7 +251,7 @@
 
     function openStampDetail(id) {
       const t = TERMS.find(x => x.id === id);
-      const aiSrc = `stamps/ai/${t.code}_${t.id}.png`;
+      const aiSrc = `stamps/ai/${t.code}_${t.id}.png?v=2`;
       const svgSrc = `stamps/${t.code}_${t.id}.svg`;
       document.getElementById('lightboxBox').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--line); padding-bottom:0.75rem;">
