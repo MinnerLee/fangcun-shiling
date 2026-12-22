@@ -1780,7 +1780,8 @@
     });
 
     document.getElementById('sendSlowMailBtn').addEventListener('click', () => {
-      const stampId = document.getElementById('mailStampSelect').value;
+      const isCustom = Boolean(state.customMailStamp);
+      const stampId = isCustom ? null : document.getElementById('mailStampSelect').value;
       const targetTermId = document.getElementById('mailTargetTerm').value;
       const to = document.getElementById('mailTo').value.trim() || '未来的自己';
       const from = document.getElementById('mailFrom').value.trim() || '方寸旅人';
@@ -1792,8 +1793,8 @@
       state.mails.unshift({
         id: String(Date.now()),
         stampId,
-        customTitle: state.customMailStamp ? state.customMailStamp.title : '',
-        customDeg: state.customMailStamp ? state.customMailStamp.deg : '',
+        customTitle: isCustom ? state.customMailStamp.title : '',
+        customDeg: isCustom ? state.customMailStamp.deg : '',
         targetTermId,
         to,
         from,
@@ -1802,12 +1803,14 @@
         dateStr: formatDateDot(LIVE.now)
       });
       saveMails();
-      state.collectedIds.add(stampId);
-      saveCollected();
-      renderAlbumGrid();
+      if (!isCustom && stampId) {
+        state.collectedIds.add(stampId);
+        saveCollected();
+        renderAlbumGrid();
+      }
       renderMailbox();
       SoundEngine.playStampThud();
-      const label = state.customMailStamp ? `自创邮票「${state.customMailStamp.title}」` : `「${getTerm(stampId).name}」数字邮票`;
+      const label = isCustom ? `自创邮票「${state.customMailStamp.title}」` : `「${getTerm(stampId).name}」数字邮票`;
       showToast(`慢递已封存！已贴附${label}`);
     });
 

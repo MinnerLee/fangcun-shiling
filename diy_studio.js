@@ -49,7 +49,11 @@
     localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(diyState.savedStamps));
   }
 
+  let lastEditKey = null;
+  let lastEditTime = 0;
+
   function snapshotHistory() {
+    lastEditKey = null;
     diyState.history.push(JSON.stringify({
       paletteId: diyState.paletteId,
       customTop: diyState.customTop,
@@ -57,6 +61,8 @@
       customInk: diyState.customInk,
       patternId: diyState.patternId,
       frameId: diyState.frameId,
+      bgImageTermId: diyState.bgImageTermId,
+      showPostalMark: diyState.showPostalMark,
       title: diyState.title,
       deg: diyState.deg,
       subtitle: diyState.subtitle,
@@ -66,13 +72,48 @@
     if (diyState.history.length > 25) diyState.history.shift();
   }
 
+  function snapshotForControl(controlKey) {
+    const now = Date.now();
+    if (controlKey !== lastEditKey || (now - lastEditTime) > 1200) {
+      snapshotHistory();
+    }
+    lastEditKey = controlKey;
+    lastEditTime = now;
+  }
+
+  function loadBgImageByTermId(tid) {
+    if (!tid) {
+      diyState.bgImageObj = null;
+      renderDiyCanvas();
+      return;
+    }
+    const term = TERMS.find(t => t.id === tid);
+    if (term) {
+      const img = new Image();
+      img.onload = () => {
+        if (diyState.bgImageTermId === tid) {
+          diyState.bgImageObj = img;
+          renderDiyCanvas();
+        }
+      };
+      img.src = `stamps/ai/${term.code}_${term.id}.png`;
+    }
+  }
+
   function undo() {
     if (!diyState.history.length) return;
+    lastEditKey = null;
     const prev = JSON.parse(diyState.history.pop());
+    const prevBgId = diyState.bgImageTermId;
     Object.assign(diyState, prev);
     diyState.selectedUid = null;
     syncControlInputs();
-    renderDiyCanvas();
+    renderPaletteSwatches();
+    if (diyState.bgImageTermId !== prevBgId) {
+      loadBgImageByTermId(diyState.bgImageTermId);
+    } else {
+      renderDiyCanvas();
+    }
     renderSelectedInspector();
   }
 
@@ -168,9 +209,9 @@
     renderSelectedInspector();
   }
 
-  // ---------- 600x800 高清邮票渲染器（支持导出无选中框版本） ----------
-  function renderDiyCanvas(forExport = false) {
-    const canvas = document.getElementById('diyStampCanvas');
+  // ---------- 600x800 高清邮票渲染器（支持离屏无污染导出） ----------
+  function renderDiyCanvas(forExport = false, targetCanvas = null, includeBg = true) {
+    const canvas = targetCanvas || document.getElementById('diyStampCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const W = 600, H = 800;
@@ -203,7 +244,7 @@
     }
 
     // 可选叠加官方AI底图作为二创底稿
-    if (diyState.bgImageObj && diyState.bgImageObj.complete) {
+    if (includeBg && diyState.bgImageObj && diyState.bgImageObj.complete) {
       ctx.save();
       ctx.globalAlpha = 0.86;
       ctx.drawImage(diyState.bgImageObj, 30, 30, 540, 740);
@@ -655,26 +696,25 @@
     if (chk) chk.checked = diyState.showPostalMark;
   }
 
-  function exportCleanDataUrl() {
-    renderDiyCanvas(true);
-    let url = '';
+  function exportCleanStamp() {
+    // 每次导出都使用全新离屏画布，避免原画布在 file:// 叠加图片后被永久污染导致后续无法导出
+    const off = document.createElement('canvas');
+    off.width = 600;
+    off.height = 800;
+    renderDiyCanvas(true, off, true);
     try {
-      url = document.getElementById('diyStampCanvas').toDataURL('image/png');
+      return { url: off.toDataURL('image/png'), fallbackUsed: false };
     } catch (err) {
-      // 浏览器 file:// 协议叠加本地 PNG 底图时可能触发画布安全限制，自动降级为纯矢量层导出
-      const savedBg = diyState.bgImageObj;
-      diyState.bgImageObj = null;
-      renderDiyCanvas(true);
-      url = document.getElementById('diyStampCanvas').toDataURL('image/png');
-      diyState.bgImageObj = savedBg;
-      if (window.FCSL_APP) window.FCSL_APP.toast('已导出纯矢量自创邮票（本地离线模式自动跳过外部底图）');
+      const cleanOff = document.createElement('canvas');
+      cleanOff.width = 600;
+      cleanOff.height = 800;
+      renderDiyCanvas(true, cleanOff, false);
+      return { url: cleanOff.toDataURL('image/png'), fallbackUsed: true };
     }
-    renderDiyCanvas(false);
-    return url;
   }
 
   function saveCurrentStamp() {
-    const dataUrl = exportCleanDataUrl();
+    const { url: dataUrl, fallbackUsed } = exportCleanStamp();
     const record = {
       id: 'diy-' + Date.now(),
       title: diyState.title || '自创时令',
@@ -687,7 +727,7 @@
     if (diyState.savedStamps.length > 12) diyState.savedStamps.pop();
     persistSavedStamps();
     renderSavedGallery();
-    return record;
+    return { record, fallbackUsed };
   }
 
   function initDiyStudio() {
@@ -720,33 +760,24 @@
       });
     });
 
-    // 绑定票基/文字控件
-    document.getElementById('diyColorTop').addEventListener('input', e => { diyState.customTop = e.target.value; renderDiyCanvas(); });
-    document.getElementById('diyColorBottom').addEventListener('input', e => { diyState.customBottom = e.target.value; renderDiyCanvas(); });
-    document.getElementById('diyColorInk').addEventListener('input', e => { diyState.customInk = e.target.value; renderDiyCanvas(); });
-    document.getElementById('diyPatternSelect').addEventListener('change', e => { diyState.patternId = e.target.value; renderDiyCanvas(); });
-    document.getElementById('diyFrameSelect').addEventListener('change', e => { diyState.frameId = e.target.value; renderDiyCanvas(); });
+    // 绑定票基/文字控件（变更前均记录历史快照，支持一键撤销）
+    document.getElementById('diyColorTop').addEventListener('input', e => { snapshotForControl('colorTop'); diyState.customTop = e.target.value; renderDiyCanvas(); });
+    document.getElementById('diyColorBottom').addEventListener('input', e => { snapshotForControl('colorBottom'); diyState.customBottom = e.target.value; renderDiyCanvas(); });
+    document.getElementById('diyColorInk').addEventListener('input', e => { snapshotForControl('colorInk'); diyState.customInk = e.target.value; renderDiyCanvas(); });
+    document.getElementById('diyPatternSelect').addEventListener('change', e => { snapshotHistory(); diyState.patternId = e.target.value; renderDiyCanvas(); });
+    document.getElementById('diyFrameSelect').addEventListener('change', e => { snapshotHistory(); diyState.frameId = e.target.value; renderDiyCanvas(); });
     document.getElementById('diyBgTermSelect').addEventListener('change', e => {
+      snapshotHistory();
       const tid = e.target.value;
       diyState.bgImageTermId = tid;
-      if (!tid) {
-        diyState.bgImageObj = null;
-        renderDiyCanvas();
-        return;
-      }
-      const term = TERMS.find(t => t.id === tid);
-      if (term) {
-        const img = new Image();
-        img.onload = () => { diyState.bgImageObj = img; renderDiyCanvas(); };
-        img.src = `stamps/ai/${term.code}_${term.id}.png`;
-      }
+      loadBgImageByTermId(tid);
     });
 
-    document.getElementById('diyTitleInput').addEventListener('input', e => { diyState.title = e.target.value; renderDiyCanvas(); });
-    document.getElementById('diyDegInput').addEventListener('input', e => { diyState.deg = e.target.value; renderDiyCanvas(); });
-    document.getElementById('diySubInput').addEventListener('input', e => { diyState.subtitle = e.target.value; renderDiyCanvas(); });
-    document.getElementById('diyCodeInput').addEventListener('input', e => { diyState.code = e.target.value; renderDiyCanvas(); });
-    document.getElementById('diyShowMarkChk').addEventListener('change', e => { diyState.showPostalMark = e.target.checked; renderDiyCanvas(); });
+    document.getElementById('diyTitleInput').addEventListener('input', e => { snapshotForControl('title'); diyState.title = e.target.value; renderDiyCanvas(); });
+    document.getElementById('diyDegInput').addEventListener('input', e => { snapshotForControl('deg'); diyState.deg = e.target.value; renderDiyCanvas(); });
+    document.getElementById('diySubInput').addEventListener('input', e => { snapshotForControl('subtitle'); diyState.subtitle = e.target.value; renderDiyCanvas(); });
+    document.getElementById('diyCodeInput').addEventListener('input', e => { snapshotForControl('code'); diyState.code = e.target.value; renderDiyCanvas(); });
+    document.getElementById('diyShowMarkChk').addEventListener('change', e => { snapshotHistory(); diyState.showPostalMark = e.target.checked; renderDiyCanvas(); });
 
     // 工具栏按钮
     document.getElementById('diyUndoBtn').addEventListener('click', undo);
@@ -763,23 +794,31 @@
     });
 
     document.getElementById('diyExportBtn').addEventListener('click', () => {
-      const url = exportCleanDataUrl();
+      const { url, fallbackUsed } = exportCleanStamp();
       const a = document.createElement('a');
       a.download = `方寸工坊自创邮票_${diyState.title || '时令'}.png`;
       a.href = url;
       a.click();
-      if (window.FCSL_APP) window.FCSL_APP.toast('高清透明齿孔 PNG 邮票已导出');
+      if (window.FCSL_APP) {
+        window.FCSL_APP.toast(fallbackUsed
+          ? '已导出纯矢量自创邮票（本地离线模式自动跳过外部底图）'
+          : '高清透明齿孔 PNG 邮票已导出');
+      }
     });
 
     document.getElementById('diySaveBtn').addEventListener('click', () => {
-      const rec = saveCurrentStamp();
-      if (window.FCSL_APP) window.FCSL_APP.toast(`已保存「${rec.title}」至我的自创邮票集`);
+      const { record, fallbackUsed } = saveCurrentStamp();
+      if (window.FCSL_APP) {
+        window.FCSL_APP.toast(fallbackUsed
+          ? `已保存纯矢量版「${record.title}」（本地离线模式自动跳过外部底图）`
+          : `已保存「${record.title}」至我的自创邮票集`);
+      }
     });
 
     document.getElementById('diySendToMailBtn').addEventListener('click', () => {
-      const rec = saveCurrentStamp();
+      const { record } = saveCurrentStamp();
       if (window.FCSL_APP && window.FCSL_APP.applyCustomStampToMail) {
-        window.FCSL_APP.applyCustomStampToMail(rec);
+        window.FCSL_APP.applyCustomStampToMail(record);
       }
     });
 
