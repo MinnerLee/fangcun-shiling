@@ -538,7 +538,7 @@
 
         <div class="preview-stamp-mini" style="margin-top: 1rem;">
           <div class="stamp-card ${t.featured ? 'featured' : ''}" id="previewMiniStampBtn" style="width: 138px; flex-shrink: 0; padding: 6px;">
-            <img src="stamps/ai/${t.code}_${t.id}.png?v=8" alt="${t.name}邮票" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
+            <img src="stamps/ai/${t.code}_${t.id}.png?v=9" alt="${t.name}邮票" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
             ${isCollected ? '<div class="collected-mark">藏</div>' : ''}
           </div>
 
@@ -602,7 +602,7 @@
       return `
         <div class="stamp-card ${t.featured ? 'featured' : ''}" data-grid-term="${t.id}" tabindex="0" role="button" aria-label="${t.name}，黄经${t.longitude}度，${isCol ? '已收藏，' : ''}点击进入互动体验" style="padding: 8px;">
           ${t.featured ? '<span class="featured-ribbon">精选动态样张</span>' : ''}
-          <img src="stamps/ai/${t.code}_${t.id}.png?v=8" alt="${t.name}节气概念邮票（黄经${t.longitude}°）" loading="lazy" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
+          <img src="stamps/ai/${t.code}_${t.id}.png?v=9" alt="${t.name}节气概念邮票（黄经${t.longitude}°）" loading="lazy" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0.2rem 0.1rem; gap: 0.3rem;">
             <strong style="font-family: var(--font-serif); font-size: 0.96rem;">${t.name}</strong>
             <span style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--ink-muted);" title="昼长 ${t.climate.daylightHours}h / 夜长 ${(24 - t.climate.daylightHours).toFixed(1)}h · 黄经 ${t.longitude}°">
@@ -819,7 +819,7 @@
     // 更新高清木版画邮票底图与交互提示
     const baseImg = document.getElementById('studioBaseStampImg');
     if (baseImg) {
-      baseImg.src = `stamps/ai/${t.code}_${t.id}.png?v=8`;
+      baseImg.src = `stamps/ai/${t.code}_${t.id}.png?v=9`;
       baseImg.alt = `${t.name} 节气邮票`;
     }
     const badge = document.getElementById('studioLiveBadge');
@@ -1652,7 +1652,7 @@
         }
       };
       img.onerror = () => resolve({ b64: renderOfficialStampBase64(term), fallback: true });
-      img.src = `stamps/ai/${term.code}_${term.id}.png?v=8`;
+      img.src = `stamps/ai/${term.code}_${term.id}.png?v=9`;
     });
   }
 
@@ -1855,7 +1855,7 @@
       document.getElementById('mailCustomStampText').textContent = `当前贴附自创邮票：「${state.customMailStamp.title}」${state.customMailStamp.deg}`;
       document.getElementById('pcStampQuote').textContent = `${state.customMailStamp.subtitle}（方寸工坊 · 用户自创邮票）`;
     } else {
-      customImg.src = `stamps/ai/${stampTerm.code}_${stampTerm.id}.png?v=8`;
+      customImg.src = `stamps/ai/${stampTerm.code}_${stampTerm.id}.png?v=9`;
       customImg.style.display = 'block';
       inner.style.display = 'none';
       notice.style.display = 'none';
