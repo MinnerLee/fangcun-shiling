@@ -221,7 +221,7 @@
         return t.season === seasonFilter;
       });
       grid.innerHTML = list.map(t => {
-        const src = `stamps/ai/${t.code}_${t.id}.png?v=3`;
+        const src = `stamps/ai/${t.code}_${t.id}.png?v=4`;
         return `
           <div class="stamp-case-card ${t.featured ? 'featured' : ''}" onclick="openStampDetail('${t.id}')">
             ${t.featured ? '<span class="featured-ribbon">精选核心样张</span>' : ''}
@@ -243,7 +243,7 @@
 
     function openStampDetail(id) {
       const t = TERMS.find(x => x.id === id);
-      const aiSrc = `stamps/ai/${t.code}_${t.id}.png?v=3`;
+      const aiSrc = `stamps/ai/${t.code}_${t.id}.png?v=4`;
       const story = (window.STAMP_DESIGN_STORIES && window.STAMP_DESIGN_STORIES[t.id]) || null;
       const storyBlock = story ? `
         <div class="design-story-card" style="margin-top: 0;">
