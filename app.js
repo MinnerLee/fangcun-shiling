@@ -383,7 +383,7 @@
 
         <div class="preview-stamp-mini" style="margin-top: 1rem;">
           <div class="stamp-card ${t.featured ? 'featured' : ''}" id="previewMiniStampBtn" style="width: 138px; flex-shrink: 0; padding: 6px;">
-            <img src="stamps/ai/${t.code}_${t.id}.png?v=2" alt="${t.name}邮票" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
+            <img src="stamps/ai/${t.code}_${t.id}.png?v=3" alt="${t.name}邮票" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
             ${isCollected ? '<div class="collected-mark">藏</div>' : ''}
           </div>
 
@@ -447,7 +447,7 @@
       return `
         <div class="stamp-card ${t.featured ? 'featured' : ''}" data-grid-term="${t.id}" style="padding: 8px;">
           ${t.featured ? '<span class="featured-ribbon">精选动态样张</span>' : ''}
-          <img src="stamps/ai/${t.code}_${t.id}.png?v=2" alt="${t.name}邮票" loading="lazy" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
+          <img src="stamps/ai/${t.code}_${t.id}.png?v=3" alt="${t.name}邮票" loading="lazy" style="width: 100%; aspect-ratio: 3 / 4; object-fit: contain; display: block; border-radius: 3px;" />
           <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0.45rem 0.2rem 0.1rem;">
             <strong style="font-family: var(--font-serif); font-size: 0.96rem;">${t.name}</strong>
             <span style="font-size: 0.76rem; color: var(--cinnabar); font-weight: 600;">${t.longitude}° · ${t.code}</span>
@@ -651,7 +651,7 @@
     // 更新高清木版画邮票底图与交互提示
     const baseImg = document.getElementById('studioBaseStampImg');
     if (baseImg) {
-      baseImg.src = `stamps/ai/${t.code}_${t.id}.png?v=2`;
+      baseImg.src = `stamps/ai/${t.code}_${t.id}.png?v=3`;
       baseImg.alt = `${t.name} 节气邮票`;
     }
     const badge = document.getElementById('studioLiveBadge');
@@ -1597,7 +1597,7 @@
       document.getElementById('mailCustomStampText').textContent = `当前贴附自创邮票：「${state.customMailStamp.title}」${state.customMailStamp.deg}`;
       document.getElementById('pcStampQuote').textContent = `${state.customMailStamp.subtitle}（方寸工坊 · 用户自创邮票）`;
     } else {
-      customImg.src = `stamps/ai/${stampTerm.code}_${stampTerm.id}.png?v=2`;
+      customImg.src = `stamps/ai/${stampTerm.code}_${stampTerm.id}.png?v=3`;
       customImg.style.display = 'block';
       inner.style.display = 'none';
       notice.style.display = 'none';
