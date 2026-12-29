@@ -5,3 +5,6 @@ desktop.ini
 *.tmp
 ~$*
 node_modules/
+# Local course presentation slides (not tracked on GitHub)
+docs/*.pptx
+*.pptx
