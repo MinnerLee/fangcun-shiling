@@ -875,8 +875,14 @@
       </div>
     `;
 
-    // 右侧详细文化考据与「票面设计解码」策展导览面板
+    // 右侧详细文化考据与「票面设计解码 + 六大底蕴板块」策展导览面板
     const storyData = (window.STAMP_DESIGN_STORIES && window.STAMP_DESIGN_STORIES[t.id]) || null;
+    const cul = (window.STAMP_CULTURE && window.STAMP_CULTURE[t.id]) || null;
+    const num2 = String(termIdx).padStart(2, '0');
+    const isFileProto = window.location.protocol === 'file:';
+    const standaloneHref = isFileProto ? `stamp/${t.id}/index.html` : `stamp/${t.id}/`;
+    const shortNfcUrl = `https://minnerlee.github.io/fangcun-shiling/s/${num2}/`;
+
     const storyHtml = storyData ? `
       <div class="design-story-card">
         <div class="design-story-kicker">票面设计解码 · 为什么要这样画？</div>
@@ -885,6 +891,96 @@
           ${storyData.motifs.map(m => `<span class="design-motif-tag">✦ ${m}</span>`).join('')}
         </div>
         <div class="design-story-body">${storyData.story}</div>
+      </div>
+    ` : '';
+
+    const richCultureHtml = cul ? `
+      <div class="exhibit-meta-pills" style="margin-top: 0.7rem;">
+        <span class="exhibit-meta-pill"><strong>2026 精确交节：</strong>${cul.astronomy.exact2026BJT}</span>
+        <span class="exhibit-meta-pill"><strong>消息卦：</strong>${cul.astronomy.hexagram.symbol} ${cul.astronomy.hexagram.name}</span>
+        <span class="exhibit-meta-pill"><strong>北斗指向：</strong>${cul.astronomy.dipper}</span>
+      </div>
+
+      <div class="nfc-uri-box" style="margin-top: 0.85rem;">
+        <div class="nfc-uri-row">
+          <span style="font-size: 0.75rem; font-weight: 700; color: var(--jade);">✦ 独立数字微展厅 &amp; NFC 永久防失效短链</span>
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+            <button class="btn" id="studioCopyNfcShortBtn" style="padding: 0.2rem 0.55rem; font-size: 0.74rem;">复制短链 /s/${num2}/</button>
+            <a class="btn btn-primary" href="${standaloneHref}" style="padding: 0.2rem 0.65rem; font-size: 0.74rem; text-decoration: none;">打开「${t.name}」独立展页 ↗</a>
+          </div>
+        </div>
+        <div class="nfc-uri-code">${shortNfcUrl}</div>
+      </div>
+
+      <div class="astro-hexagram-banner" style="margin-top: 1rem;">
+        <div class="astro-hex-symbol" aria-hidden="true">${cul.astronomy.hexagram.symbol}</div>
+        <div>
+          <div style="font-size: 0.74rem; color: var(--cinnabar); font-weight: 600;">天象星宿 · ${cul.astronomy.mansion} ｜ 十二消息卦：${cul.astronomy.hexagram.name}</div>
+          <div style="font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; margin-top: 0.15rem;">${cul.astronomy.hexagram.gloss} ${cul.astronomy.solarNote}</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.1rem;">
+        <div style="font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.45rem; letter-spacing: 0.08em;">声律诗心 · 节气经典诗词全赏</div>
+        <div class="poem-scroll-box">
+          <div class="poem-meta">《${cul.poemFull.title}》 · ${cul.poemFull.dynasty} · ${cul.poemFull.author}</div>
+          <div class="poem-lines">${cul.poemFull.lines.map(l => `<div>${l}</div>`).join('')}</div>
+        </div>
+        <div class="poem-note-box" style="margin-top: 0.65rem;">
+          <strong style="color: var(--cinnabar);">诗眼赏析：</strong>${cul.poemFull.note}
+        </div>
+      </div>
+    ` : '';
+
+    const deepFooterHtml = cul ? `
+      <div style="margin-top: 0.9rem; font-size: 0.84rem; color: var(--ink-soft); line-height: 1.72;">
+        <strong>古籍今译导读：</strong>${cul.classicGuide.vernacular}
+      </div>
+      <div class="nature-fact-box" style="margin-top: 0.8rem;">
+        <div class="nature-fact-title">✦ ${cul.classicGuide.natureFactTitle}</div>
+        <div class="nature-fact-body">${cul.classicGuide.natureFact}</div>
+      </div>
+
+      <div class="dual-meta-grid" style="margin-top: 1rem;">
+        <div class="meta-box">
+          <div class="meta-label">岁时传统礼俗与地方风物</div>
+          <div class="meta-val">
+            ${cul.folklore.customs.map(c => `<div style="margin-bottom: 0.35rem;"><strong>${c.title}</strong> <span style="font-size: 0.72rem; color: var(--jade);">（${c.region}）</span>：${c.desc}</div>`).join('')}
+          </div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">节气时令食单</div>
+          <div class="meta-val">
+            ${cul.folklore.foods.map(f => `<div style="margin-bottom: 0.35rem;"><strong style="color: var(--cinnabar);">${f.name}：</strong>${f.desc}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <div style="font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.45rem; letter-spacing: 0.08em;">画史器物源流 × 本票传统中国色色卡</div>
+        <p style="font-size: 0.83rem; color: var(--ink-soft); line-height: 1.7; margin-bottom: 0.65rem;">${cul.artLineage}</p>
+        <div class="palette-chip-grid">
+          ${cul.artPalette.map(c => `
+            <div class="palette-chip">
+              <div class="palette-chip-swatch" style="background:${c.hex};">${c.hex}</div>
+              <div class="palette-chip-info">
+                <div class="palette-chip-name">${c.name}</div>
+                <div class="palette-chip-desc">${c.desc}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="letter-prompt-card" style="margin-top: 1rem; padding: 1rem 1.15rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <strong style="font-family: var(--font-serif); font-size: 0.96rem; color: var(--ink);">方寸寄远 · 今日若寄「${t.name}」</strong>
+          <span class="folklore-region">${cul.letterPrompt.audience}</span>
+        </div>
+        <div class="letter-quote" style="font-size: 0.88rem;">“${cul.letterPrompt.opening}”</div>
+        <div>
+          <button class="btn btn-primary" id="studioUseLetterPromptBtn" style="padding: 0.32rem 0.75rem; font-size: 0.78rem;">带上这段开场白去写慢递 / 导出 .eml →</button>
+        </div>
       </div>
     ` : '';
 
@@ -911,6 +1007,7 @@
         </div>
         <p style="font-family: var(--font-serif); font-size: 1.02rem; color: var(--ink-soft); margin-top: 0.5rem;">诗意注脚：“${t.poem}”</p>
 
+        ${richCultureHtml}
         ${storyHtml}
 
         <div style="margin-top: 1.15rem;">
@@ -945,8 +1042,37 @@
             </div>
           </div>
         </div>
+
+        ${deepFooterHtml}
       </div>
     `;
+
+    const copyBtn = document.getElementById('studioCopyNfcShortBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shortNfcUrl)
+            .then(() => showToast(`已复制 NFC 短链：${shortNfcUrl}`))
+            .catch(() => showToast(`NFC 短链：${shortNfcUrl}`));
+        } else {
+          showToast(`NFC 短链：${shortNfcUrl}`);
+        }
+      });
+    }
+
+    const usePromptBtn = document.getElementById('studioUseLetterPromptBtn');
+    if (usePromptBtn && cul) {
+      usePromptBtn.addEventListener('click', () => {
+        state.customMailStamp = null;
+        document.getElementById('mailStampSelect').value = t.id;
+        const nextIdx = (TERMS.findIndex(x => x.id === t.id) + 1) % TERMS.length;
+        document.getElementById('mailTargetTerm').value = TERMS[nextIdx].id;
+        document.getElementById('mailMessage').value = cul.letterPrompt.opening;
+        renderPostcardPreview();
+        switchView('slowmail');
+        showToast(`已载入「${t.name}」邮票与寄信开场白`);
+      });
+    }
 
     startStampCanvasLoop();
   }
@@ -2180,15 +2306,38 @@
     renderPostcardPreview();
     renderMailbox();
 
-    // 支持真实 NFC 贴纸 URL 锚点唤醒：?stamp=jingzhe
+    // 支持 URL 深链唤醒：?stamp=<id>（方寸苏醒）、?mail=<id>（带邮票与开场白写慢递）、?diy=<id>（以此票为底去工坊）
     const urlParams = new URLSearchParams(window.location.search);
     const nfcStamp = urlParams.get('stamp');
+    const mailStamp = urlParams.get('mail');
+    const diyStamp = urlParams.get('diy');
+
     if (nfcStamp && TERMS.some(t => t.id === nfcStamp)) {
       state.collectedIds.add(nfcStamp);
       saveCollected();
       selectTerm(nfcStamp);
       switchView('studio');
       showToast(`URL 锚点唤醒成功：${getTerm(nfcStamp).name}`);
+    } else if (mailStamp && TERMS.some(t => t.id === mailStamp)) {
+      const mt = getTerm(mailStamp);
+      const nextIdx = (TERMS.findIndex(x => x.id === mailStamp) + 1) % TERMS.length;
+      state.customMailStamp = null;
+      document.getElementById('mailStampSelect').value = mailStamp;
+      document.getElementById('mailTargetTerm').value = TERMS[nextIdx].id;
+      const cul = window.STAMP_CULTURE && window.STAMP_CULTURE[mailStamp];
+      if (cul && cul.letterPrompt && cul.letterPrompt.opening) {
+        document.getElementById('mailMessage').value = cul.letterPrompt.opening;
+      }
+      renderPostcardPreview();
+      switchView('slowmail');
+      showToast(`已贴附「${mt.name}」邮票并填入寄语灵感`);
+    } else if (diyStamp && TERMS.some(t => t.id === diyStamp)) {
+      switchView('diy');
+      setTimeout(() => {
+        if (window.DIY_STUDIO && window.DIY_STUDIO.loadBaseTerm) {
+          window.DIY_STUDIO.loadBaseTerm(diyStamp);
+        }
+      }, 60);
     }
   }
 

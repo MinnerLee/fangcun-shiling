@@ -143,7 +143,7 @@
           renderDiyCanvas();
         }
       };
-      img.src = `stamps/ai/${term.code}_${term.id}.png`;
+      img.src = `stamps/ai/${term.code}_${term.id}.png?v=9`;
     }
   }
 
@@ -1591,7 +1591,27 @@
   window.DIY_STUDIO = {
     init: initDiyStudio,
     render: () => renderDiyCanvas(false),
-    getSavedStamps: () => diyState.savedStamps
+    getSavedStamps: () => diyState.savedStamps,
+    loadBaseTerm(tid) {
+      const term = TERMS.find(t => t.id === tid);
+      if (!term) return;
+      snapshotHistory();
+      diyState.bgImageTermId = tid;
+      diyState.photoDataUrl = '';
+      diyState.photoImg = null;
+      diyState.title = term.name;
+      diyState.deg = `${term.longitude}°`;
+      diyState.subtitle = term.phenology.map(p => p.name).join(' · ');
+      diyState.code = `${term.code} DIY`;
+      diyState.items = [];
+      diyState.strokes = [];
+      diyState.selectedUid = null;
+      syncControlInputs();
+      loadBgImageByTermId(tid);
+      renderSelectedInspector();
+      renderLayerList();
+      if (window.FCSL_APP) window.FCSL_APP.toast(`已载入「${term.name}」为底图，可自由添画题跋与贴纸`);
+    }
   };
 
   if (document.readyState === 'loading') {

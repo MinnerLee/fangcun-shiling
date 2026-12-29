@@ -282,8 +282,12 @@
             <div style="font-size:0.82rem; color:var(--ink-soft);">
               <strong>三候物候：</strong>${t.phenology.map(p => `${p.name}（${p.desc}）`).join('；')}
             </div>
-            <div style="margin-top:0.2rem;">
-              <a class="btn btn-nfc" href="index.html?stamp=${t.id}" style="text-decoration:none;">在「方寸苏醒」中唤醒动态交互体验 →</a>
+            <div style="margin-top:0.2rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <a class="btn btn-primary" href="${location.protocol === 'file:' ? `stamp/${t.id}/index.html` : `stamp/${t.id}/`}" style="text-decoration:none;">进入「${t.name}」独立微展厅（NFC 展页）↗</a>
+              <a class="btn btn-nfc" href="index.html?stamp=${t.id}" style="text-decoration:none;">在总馆「方寸苏醒」打开</a>
+            </div>
+            <div style="font-size:0.74rem; color:var(--ink-muted);">
+              NFC 芯片永久短链：<code>https://minnerlee.github.io/fangcun-shiling/s/${String(t.index).padStart(2, '0')}/</code>
             </div>
           </div>
         </div>

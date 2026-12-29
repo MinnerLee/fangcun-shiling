@@ -1,0 +1,466 @@
+/* 《方寸时令》单枚节气邮票独立微展厅专用样式（移动 NFC 优先 + 桌面双栏展陈） */
+.exhibit-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(246, 241, 231, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.exhibit-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.exhibit-crumb-seal {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--cinnabar);
+  color: #FFFDF8;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  font-size: 0.62rem;
+  line-height: 1;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.exhibit-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.6rem 1.3rem 3.5rem;
+}
+
+.exhibit-hero {
+  display: grid;
+  grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 2rem;
+}
+
+.exhibit-stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.exhibit-hero-card {
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.5rem 1.65rem;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.exhibit-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.exhibit-kicker {
+  font-size: 0.76rem;
+  color: var(--cinnabar);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.exhibit-h1 {
+  font-family: var(--font-serif);
+  font-size: 2.35rem;
+  line-height: 1.15;
+  margin-top: 0.15rem;
+  color: var(--ink);
+}
+
+.exhibit-pinyin {
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  margin-left: 0.35rem;
+}
+
+.exhibit-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.exhibit-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.exhibit-meta-pill strong {
+  color: var(--ink);
+}
+
+.nfc-uri-box {
+  background: linear-gradient(135deg, rgba(40, 70, 75, 0.06), rgba(184, 59, 42, 0.05));
+  border: 1px dashed rgba(40, 70, 75, 0.35);
+  border-radius: 12px;
+  padding: 0.75rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.nfc-uri-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.nfc-uri-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--jade);
+  background: rgba(255, 253, 248, 0.85);
+  border: 1px solid var(--line);
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  word-break: break-all;
+}
+
+/* 六大文化底蕴展陈板块（独立展页 & 主站「方寸苏醒」复用） */
+.heritage-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.heritage-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.heritage-card {
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.35rem 1.45rem;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.heritage-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 0.55rem;
+}
+
+.heritage-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--cinnabar);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.heritage-title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--ink);
+  margin-top: 0.1rem;
+}
+
+/* 天象星宿与消息卦 */
+.astro-hexagram-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: rgba(40, 70, 75, 0.05);
+  border: 1px solid rgba(40, 70, 75, 0.16);
+  border-radius: 12px;
+  padding: 0.75rem 0.95rem;
+}
+
+.astro-hex-symbol {
+  font-size: 2.35rem;
+  line-height: 1;
+  color: var(--cinnabar);
+  flex-shrink: 0;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+}
+
+.astro-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.astro-fact-item {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+}
+
+.astro-fact-label {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.18rem;
+}
+
+.astro-fact-val {
+  font-size: 0.84rem;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* 经典诗词全篇赏析 */
+.poem-scroll-box {
+  background: linear-gradient(180deg, #FCF8EE 0%, #F7EFE0 100%);
+  border: 1px solid #DFD2B8;
+  border-radius: 12px;
+  padding: 1.15rem 1.2rem;
+  text-align: center;
+}
+
+.poem-meta {
+  font-size: 0.78rem;
+  color: var(--cinnabar);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.55rem;
+}
+
+.poem-lines {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 2;
+  color: var(--ink);
+  letter-spacing: 0.08em;
+}
+
+.poem-note-box {
+  font-size: 0.85rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  background: rgba(184, 59, 42, 0.04);
+  border-left: 3px solid var(--cinnabar);
+  padding: 0.7rem 0.9rem;
+  border-radius: 0 10px 10px 0;
+}
+
+/* 博物冷知识对照卡片 */
+.nature-fact-box {
+  background: rgba(40, 70, 75, 0.055);
+  border: 1px solid rgba(40, 70, 75, 0.2);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+
+.nature-fact-title {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--jade);
+  margin-bottom: 0.35rem;
+}
+
+.nature-fact-body {
+  font-size: 0.84rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+}
+
+/* 传统中国色色卡 */
+.palette-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.palette-chip {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.palette-chip-swatch {
+  height: 44px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0.25rem 0.45rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.palette-chip-info {
+  padding: 0.5rem 0.6rem;
+}
+
+.palette-chip-name {
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.palette-chip-desc {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  margin-top: 0.15rem;
+}
+
+/* 民俗与食单 */
+.folklore-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.folklore-item {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+}
+
+.folklore-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+
+.folklore-region {
+  font-size: 0.7rem;
+  color: var(--jade);
+  background: rgba(40, 70, 75, 0.09);
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+}
+
+/* 书信寄语灵感卡片 */
+.letter-prompt-card {
+  background: linear-gradient(135deg, #FBF6EC 0%, #F4EADB 100%);
+  border: 1px solid #D8C7A8;
+  border-radius: 16px;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.letter-quote {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--ink);
+  border-left: 3px solid var(--cinnabar);
+  padding-left: 0.9rem;
+}
+
+/* 上一节气 / 下一节气导航条 */
+.term-pager {
+  margin-top: 2.2rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+.term-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.term-pager-link:hover {
+  border-color: var(--cinnabar);
+  transform: translateY(-2px);
+}
+
+.term-pager-link.next {
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .exhibit-hero {
+    grid-template-columns: 1fr;
+  }
+  .heritage-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .exhibit-topbar {
+    padding: 0.6rem 0.9rem;
+  }
+  .exhibit-shell {
+    padding: 1.1rem 0.9rem 2.8rem;
+  }
+  .exhibit-h1 {
+    font-size: 1.85rem;
+  }
+  .astro-facts-grid,
+  .palette-chip-grid {
+    grid-template-columns: 1fr;
+  }
+  .term-pager {
+    grid-template-columns: 1fr;
+  }
+  .term-pager-link.next {
+    text-align: left;
+  }
+}
