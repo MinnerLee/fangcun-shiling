@@ -903,7 +903,7 @@
 
       <div class="nfc-uri-box" style="margin-top: 0.85rem;">
         <div class="nfc-uri-row">
-          <span style="font-size: 0.75rem; font-weight: 700; color: var(--jade);">✦ 独立数字微展厅 &amp; NFC 永久防失效短链</span>
+          <span style="font-size: 0.75rem; font-weight: 700; color: var(--jade);">✦ 独立数字微展厅 &amp; 可维护的 NFC 固定短链</span>
           <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
             <button class="btn" id="studioCopyNfcShortBtn" style="padding: 0.2rem 0.55rem; font-size: 0.74rem;">复制短链 /s/${num2}/</button>
             <a class="btn btn-primary" href="${standaloneHref}" style="padding: 0.2rem 0.65rem; font-size: 0.74rem; text-decoration: none;">打开「${t.name}」独立展页 ↗</a>

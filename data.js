@@ -654,7 +654,7 @@ window.SOLAR_TERMS_EXACT_UTC = {
     { id: 'lixia',       utc: '2026-05-05T11:49:00Z' },
     { id: 'xiaoman',     utc: '2026-05-21T00:37:00Z' },
     { id: 'mangzhong',   utc: '2026-06-05T15:48:00Z' },
-    { id: 'xiazhi',      utc: '2026-06-21T08:24:00Z' },
+    { id: 'xiazhi',      utc: '2026-06-21T08:25:00Z' },
     { id: 'xiaoshu',     utc: '2026-07-07T01:57:00Z' },
     { id: 'dashu',       utc: '2026-07-22T19:13:00Z' },
     { id: 'liqiu',       utc: '2026-08-07T11:43:00Z' },
@@ -665,7 +665,7 @@ window.SOLAR_TERMS_EXACT_UTC = {
     { id: 'shuangjiang', utc: '2026-10-23T09:38:00Z' },
     { id: 'lidong',      utc: '2026-11-07T09:52:00Z' },
     { id: 'xiaoxue',     utc: '2026-11-22T07:23:00Z' },
-    { id: 'daxue',       utc: '2026-12-07T02:52:00Z' },
+    { id: 'daxue',       utc: '2026-12-07T02:53:00Z' },
     { id: 'dongzhi',     utc: '2026-12-21T20:50:00Z' },
     { id: 'xiaohan',     utc: '2027-01-05T14:10:00Z' }
   ]

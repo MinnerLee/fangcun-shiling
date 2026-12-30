@@ -521,12 +521,12 @@
 
             <div class="nfc-uri-box">
               <div class="nfc-uri-row">
-                <span style="font-size:0.76rem; font-weight:700; color:var(--jade);">✦ 实体 NFC 贴纸永久防失效短链（推荐写入 NTAG215 / NTAG213）</span>
+                <span style="font-size:0.76rem; font-weight:700; color:var(--jade);">✦ 可维护的 NFC 固定短链（采用 49 字节 URL 写入 NTAG215 / NTAG213）</span>
                 <button class="btn" id="copyShortNfcBtn" style="padding:0.22rem 0.6rem; font-size:0.74rem;">复制短链</button>
               </div>
               <div class="nfc-uri-code">${shortUrl}</div>
               <div style="font-size:0.72rem; color:var(--ink-muted);">
-                本页独立展厅地址：<code>${directUrl}</code>（短链仅 ${shortUrl.length} 字节，自动跳转本页，日后改版无需重新烧录 NFC 芯片）
+                本页独立展厅地址：<code>${directUrl}</code>（采用 ${shortUrl.length} 字节 URL 作为标签写入内容，保持短链地址不变时可更新跳转目标）
               </div>
             </div>
 
